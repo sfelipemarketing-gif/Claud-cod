@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+<resources>
+<format id="r1" name="FFVideoFormat1080x1920p30" frameDuration="1/30s" width="1080" height="1920"/>
+<format id="r100" frameDuration="1001/30000s" width="3840" height="2160"/>
+<format id="r101" frameDuration="1001/30000s" width="3840" height="2160"/>
+<format id="r102" frameDuration="1001/30000s" width="3840" height="2160"/>
+<format id="r103" frameDuration="1001/30000s" width="3840" height="2160"/>
+<format id="r104" frameDuration="1001/30000s" width="3840" height="2160"/>
+<format id="r105" frameDuration="1001/30000s" width="3840" height="2160"/>
+<format id="r106" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r107" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r108" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r109" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r110" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r111" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r112" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r113" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r114" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r115" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r116" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r117" frameDuration="1001/60000s" width="3840" height="2160"/>
+<format id="r118" frameDuration="1001/60000s" width="3840" height="2160"/>
+<asset id="r2" name="C1525" start="0s" duration="225225/30000s" hasVideo="1" hasAudio="1" format="r100" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1525.MP4"/></asset>
+<asset id="r3" name="C1530" start="0s" duration="420420/30000s" hasVideo="1" hasAudio="1" format="r101" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1530.MP4"/></asset>
+<asset id="r4" name="C1535" start="0s" duration="600600/30000s" hasVideo="1" hasAudio="1" format="r102" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1535.MP4"/></asset>
+<asset id="r5" name="C1537" start="0s" duration="420420/30000s" hasVideo="1" hasAudio="1" format="r103" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1537.MP4"/></asset>
+<asset id="r6" name="C1539" start="0s" duration="780780/30000s" hasVideo="1" hasAudio="1" format="r104" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1539.MP4"/></asset>
+<asset id="r7" name="C1541" start="0s" duration="225225/30000s" hasVideo="1" hasAudio="1" format="r105" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1541.MP4"/></asset>
+<asset id="r8" name="C1544" start="0s" duration="8047039/60000s" hasVideo="1" hasAudio="1" format="r106" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1544.MP4"/></asset>
+<asset id="r9" name="C1545" start="0s" duration="2912910/60000s" hasVideo="1" hasAudio="1" format="r107" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1545.MP4"/></asset>
+<asset id="r10" name="C1548" start="0s" duration="450450/60000s" hasVideo="1" hasAudio="1" format="r108" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1548.MP4"/></asset>
+<asset id="r11" name="C1554" start="0s" duration="1171170/60000s" hasVideo="1" hasAudio="1" format="r109" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1554.MP4"/></asset>
+<asset id="r12" name="C1555" start="0s" duration="330330/60000s" hasVideo="1" hasAudio="1" format="r110" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1555.MP4"/></asset>
+<asset id="r13" name="C1557" start="0s" duration="360360/60000s" hasVideo="1" hasAudio="1" format="r111" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1557.MP4"/></asset>
+<asset id="r14" name="C1558" start="0s" duration="390390/60000s" hasVideo="1" hasAudio="1" format="r112" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1558.MP4"/></asset>
+<asset id="r15" name="C1560" start="0s" duration="4444440/60000s" hasVideo="1" hasAudio="1" format="r113" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1560.MP4"/></asset>
+<asset id="r16" name="C1563" start="0s" duration="1291290/60000s" hasVideo="1" hasAudio="1" format="r114" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1563.MP4"/></asset>
+<asset id="r17" name="C1566" start="0s" duration="1351350/60000s" hasVideo="1" hasAudio="1" format="r115" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1566.MP4"/></asset>
+<asset id="r18" name="C1567" start="0s" duration="540540/60000s" hasVideo="1" hasAudio="1" format="r116" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1567.MP4"/></asset>
+<asset id="r19" name="C1569" start="0s" duration="390390/60000s" hasVideo="1" hasAudio="1" format="r117" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1569.MP4"/></asset>
+<asset id="r20" name="C1570" start="0s" duration="479479/60000s" hasVideo="1" hasAudio="1" format="r118" audioSources="1" audioChannels="2" audioRate="48000"><media-rep kind="original-media" src="file:///PASTA_DOS_CLIPES/C1570.MP4"/></asset>
+</resources>
+<library><event name="Formatura Dentistas"><project name="Formatura Dentistas 9x16">
+<sequence format="r1" duration="2115/30s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+<spine>
+<asset-clip ref="r2" name="C1525" offset="0/30s" start="18018/30000s" duration="60/30s" format="r100" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r3" name="C1530" offset="60/30s" start="30030/30000s" duration="48/30s" format="r101" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r5" name="C1537" offset="108/30s" start="138138/30000s" duration="60/30s" format="r103" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r6" name="C1539" offset="168/30s" start="402402/30000s" duration="48/30s" format="r104" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r7" name="C1541" offset="216/30s" start="6006/30000s" duration="48/30s" format="r105" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r4" name="C1535" offset="264/30s" start="90090/30000s" duration="48/30s" format="r102" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r13" name="C1557" offset="312/30s" start="24024/60000s" duration="60/30s" format="r111" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="24024/60000s" interp="linear"/><timept time="60/30s" value="84084/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r6" name="C1539" offset="372/30s" start="635635/30000s" duration="54/30s" format="r104" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="421/30s" duration="10/30s"/>
+<asset-clip ref="r8" name="C1544" offset="426/30s" start="180180/60000s" duration="105/30s" format="r106" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="180180/60000s" interp="linear"/><timept time="105/30s" value="285285/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r8" name="C1544" offset="531/30s" start="995995/60000s" duration="60/30s" format="r106" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r8" name="C1544" offset="591/30s" start="1416415/60000s" duration="54/30s" format="r106" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r8" name="C1544" offset="645/30s" start="1631630/60000s" duration="42/30s" format="r106" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r8" name="C1544" offset="687/30s" start="1979978/60000s" duration="48/30s" format="r106" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="728/30s" duration="15/30s"/>
+<asset-clip ref="r9" name="C1545" offset="735/30s" start="216216/60000s" duration="120/30s" format="r107" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="216216/60000s" interp="linear"/><timept time="120/30s" value="336336/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="848/30s" duration="15/30s"/>
+<asset-clip ref="r9" name="C1545" offset="855/30s" start="791791/60000s" duration="120/30s" format="r107" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="791791/60000s" interp="linear"/><timept time="120/30s" value="911911/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="968/30s" duration="15/30s"/>
+<asset-clip ref="r11" name="C1554" offset="975/30s" start="539539/60000s" duration="132/30s" format="r109" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="539539/60000s" interp="linear"/><timept time="132/30s" value="671671/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="1100/30s" duration="15/30s"/>
+<asset-clip ref="r16" name="C1563" offset="1107/30s" start="533533/60000s" duration="90/30s" format="r114" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="533533/60000s" interp="linear"/><timept time="90/30s" value="623623/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="1190/30s" duration="15/30s"/>
+<asset-clip ref="r15" name="C1560" offset="1197/30s" start="144144/60000s" duration="120/30s" format="r113" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="144144/60000s" interp="linear"/><timept time="120/30s" value="264264/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="1310/30s" duration="15/30s"/>
+<asset-clip ref="r12" name="C1555" offset="1317/30s" start="96096/60000s" duration="96/30s" format="r110" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="96096/60000s" interp="linear"/><timept time="96/30s" value="192192/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="1406/30s" duration="15/30s"/>
+<asset-clip ref="r8" name="C1544" offset="1413/30s" start="3863860/60000s" duration="66/30s" format="r106" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="1472/30s" duration="15/30s"/>
+<asset-clip ref="r10" name="C1548" offset="1479/30s" start="156156/60000s" duration="96/30s" format="r108" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="156156/60000s" interp="linear"/><timept time="96/30s" value="252252/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<transition name="Cross Dissolve" offset="1570/30s" duration="10/30s"/>
+<asset-clip ref="r17" name="C1566" offset="1575/30s" start="695695/60000s" duration="60/30s" format="r115" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r18" name="C1567" offset="1635/30s" start="12012/60000s" duration="66/30s" format="r116" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r8" name="C1544" offset="1701/30s" start="7344337/60000s" duration="60/30s" format="r106" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r20" name="C1570" offset="1761/30s" start="18018/60000s" duration="72/30s" format="r118" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r20" name="C1570" offset="1833/30s" start="318318/60000s" duration="54/30s" format="r118" tcFormat="NDF"><conform-rate scaleEnabled="0"/><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r19" name="C1569" offset="1887/30s" start="12012/60000s" duration="84/30s" format="r117" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="12012/60000s" interp="linear"/><timept time="84/30s" value="96096/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+<asset-clip ref="r14" name="C1558" offset="1971/30s" start="24024/60000s" duration="144/30s" format="r112" tcFormat="NDF"><conform-rate scaleEnabled="0"/><timeMap><timept time="0s" value="24024/60000s" interp="linear"/><timept time="144/30s" value="168168/60000s" interp="linear"/></timeMap><adjust-volume amount="-96dB"/></asset-clip>
+</spine></sequence></project></event></library></fcpxml>
