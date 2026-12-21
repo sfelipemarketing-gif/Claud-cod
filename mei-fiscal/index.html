@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEI Fiscal — Painel</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --mute:#5d6678; --line:#e3e6ec;
+    --pri:#1f5fbf; --pri-ink:#fff; --ok:#1d7a46; --ok-bg:#e6f4ec; --warn:#9a6400; --warn-bg:#fdf3dc;
+    --bad:#b3261e; --bad-bg:#fbe9e7; --info-bg:#e9f0fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#14213d;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:650}
+  header small{color:#b9c3d9}
+  nav{display:flex;gap:4px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav button{border:0;background:none;padding:8px 12px;border-radius:8px;font:inherit;color:var(--mute);cursor:pointer}
+  nav button.on{background:var(--info-bg);color:var(--pri);font-weight:600}
+  main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+  h2{font-size:20px;margin:4px 0 14px}
+  h3{font-size:16px;margin:0 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .kpi .lbl{color:var(--mute);font-size:13px}
+  .kpi .val{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+  .kpi .sub{font-size:12px;color:var(--mute)}
+  label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+  input,select,textarea{width:100%;padding:8px 10px;border:1px solid #cdd2dc;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:80px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid #9bbcf0;border-color:var(--pri)}
+  .btn{border:1px solid #cdd2dc;background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+  .btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+  .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.bad{color:var(--bad);border-color:#e7b3ae}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .right{margin-left:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+  .t-rasc{background:#eef0f4;color:#4a5263}
+  .t-aprov{background:var(--warn-bg);color:var(--warn)}
+  .t-emit{background:var(--ok-bg);color:var(--ok)}
+  .t-canc{background:var(--bad-bg);color:var(--bad)}
+  .t-conf{background:var(--warn-bg);color:var(--warn)}
+  .alert{border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+  .a-warn{background:var(--warn-bg);color:#5c3d00}
+  .a-bad{background:var(--bad-bg);color:#6e1712}
+  .a-ok{background:var(--ok-bg);color:#0f4a2a}
+  .a-info{background:var(--info-bg);color:#16376e}
+  .bar{height:10px;background:#e8ebf0;border-radius:99px;overflow:hidden}
+  .bar>div{height:100%;background:var(--pri)}
+  .muted{color:var(--mute)}
+  .small{font-size:12.5px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .steps span{font-size:12px;padding:4px 10px;border-radius:99px;background:#eef0f4;color:var(--mute)}
+  .steps span.on{background:var(--pri);color:#fff}
+  .steps span.done{background:var(--ok-bg);color:var(--ok)}
+  dl.sum{display:grid;grid-template-columns:200px 1fr;gap:6px 12px;margin:0}
+  dl.sum dt{color:var(--mute)}
+  dl.sum dd{margin:0;white-space:pre-wrap}
+  dialog{border:0;border-radius:14px;padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(15,20,35,.45)}
+  dialog .in{padding:18px}
+  .hide{display:none!important}
+  footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:12px}
+  @media (max-width:600px){dl.sum{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MEI Fiscal</h1>
+  <small>Painel de gestão fiscal · dados salvos apenas neste navegador</small>
+</header>
+<nav id="nav">
+  <button data-tab="painel" class="on">Painel</button>
+  <button data-tab="mei">Meu MEI</button>
+  <button data-tab="clientes">Clientes</button>
+  <button data-tab="notas">Notas fiscais</button>
+  <button data-tab="nova">Preparar nota</button>
+  <button data-tab="obrig">Obrigações</button>
+  <button data-tab="backup">Backup</button>
+</nav>
+
+<main>
+
+<!-- PAINEL -->
+<section id="tab-painel">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0">Visão geral</h2>
+    <div class="right row">
+      <label for="anoSel" style="margin:0">Ano</label>
+      <select id="anoSel" style="width:auto"></select>
+    </div>
+  </div>
+  <div id="alertas"></div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="lbl">Faturamento no ano (notas emitidas)</div><div class="val" id="kAno">—</div><div class="sub" id="kAnoSub"></div></div>
+    <div class="card kpi"><div class="lbl">Faturamento no mês atual</div><div class="val" id="kMes">—</div><div class="sub" id="kMesSub"></div></div>
+    <div class="card kpi"><div class="lbl">Recebido no ano</div><div class="val" id="kRec">—</div></div>
+    <div class="card kpi"><div class="lbl">Pendente de recebimento</div><div class="val" id="kPen">—</div></div>
+  </div>
+  <div class="card">
+    <h3>Limite anual do MEI</h3>
+    <div class="bar"><div id="limBar" style="width:0"></div></div>
+    <p class="small muted" id="limTxt" style="margin:6px 0 0"></p>
+  </div>
+  <div class="card">
+    <h3>Faturamento por mês de competência</h3>
+    <table><thead><tr><th>Mês</th><th class="num">Notas emitidas</th><th class="num">Valor</th><th class="num">Recebido</th></tr></thead><tbody id="tMeses"></tbody></table>
+  </div>
+</section>
+
+<!-- MEU MEI -->
+<section id="tab-mei" class="hide">
+  <h2>Ficha cadastral do MEI</h2>
+  <div class="alert a-info">Preencha apenas com dados do seu <b>CCMEI</b> ou do <b>Cartão CNPJ</b>. Deixe em branco o que não tiver confirmado. Nunca coloque senhas aqui.</div>
+  <form id="fMei" class="card">
+    <div class="grid g2">
+      <div><label>Nome empresarial</label><input name="nomeEmpresarial"></div>
+      <div><label>Nome do titular</label><input name="titular"></div>
+      <div><label>CNPJ</label><input name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></div>
+      <div><label>Situação cadastral</label><input name="situacao" placeholder="Ex.: Ativa"></div>
+      <div><label>Data de abertura</label><input name="abertura" type="date"></div>
+      <div><label>Inscrição municipal (se houver)</label><input name="im"></div>
+      <div><label>Município</label><input name="municipio"></div>
+      <div><label>UF</label><input name="uf" maxlength="2"></div>
+    </div>
+    <div style="margin-top:12px"><label>Endereço empresarial</label><input name="endereco"></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Ocupação registrada (como está no CCMEI)</label><input name="ocupacao"></div>
+      <div><label>CNAE principal</label><input name="cnaePrincipal" placeholder="Código e descrição"></div>
+    </div>
+    <div style="margin-top:12px"><label>CNAEs secundários (um por linha)</label><textarea name="cnaesSec"></textarea></div>
+    <div style="margin-top:12px">
+      <label>Compatibilidade da atividade com o MEI</label>
+      <select name="compat">
+        <option value="">Não verificada</option>
+        <option value="ok">Verificada: compatível</option>
+        <option value="duvida">Em análise / com dúvida</option>
+        <option value="nao">Incompatível — não emitir</option>
+      </select>
+      <p class="small muted" style="margin:4px 0 0">Enquanto não estiver "compatível", o painel bloqueia a preparação de notas.</p>
+    </div>
+    <div style="margin-top:12px"><label>Observações</label><textarea name="obs"></textarea></div>
+    <div class="row" style="margin-top:14px"><button class="btn pri" type="submit">Salvar ficha</button><span id="meiMsg" class="small muted"></span></div>
+  </form>
+</section>
+
+<!-- CLIENTES -->
+<section id="tab-clientes" class="hide">
+  <h2>Clientes (tomadores)</h2>
+  <div class="card">
+    <table><thead><tr><th>Razão social</th><th>CNPJ</th><th>Município/UF</th><th>Valor mensal</th><th></th></tr></thead><tbody id="tCli"></tbody></table>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="novoCli">+ Novo cliente</button></div>
+  </div>
+  <form id="fCli" class="card hide">
+    <h3 id="fCliTit">Novo cliente</h3>
+    <input type="hidden" name="id">
+    <div class="grid g2">
+      <div><label>Razão social *</label><input name="razao" required></div>
+      <div><label>Nome fantasia</label><input name="fantasia"></div>
+      <div><label>CNPJ *</label><input name="cnpj" required inputmode="numeric"></div>
+      <div><label>E-mail para envio da nota</label><input name="email" type="email"></div>
+      <div><label>Município</label><input name="municipio"></div>
+      <div><label>UF</label><input name="uf" maxlength="2"></div>
+    </div>
+    <div style="margin-top:12px"><label>Endereço</label><input name="endereco"></div>
+    <div class="grid g2" style="margin-top:12px">
+      <div><label>Valor mensal contratado (R$)</label><input name="valorMensal" inputmode="decimal" placeholder="0,00"></div>
+      <div><label>Dia de pagamento combinado</label><input name="diaPgto" type="number" min="1" max="31"></div>
+    </div>
+    <div style="margin-top:12px"><label>Serviço contratado (como está no contrato)</label><textarea name="servico"></textarea></div>
+    <div style="margin-top:12px"><label>Informações contratuais relevantes</label><textarea name="contrato" placeholder="Vigência, reajuste, forma de pagamento, retenções informadas pelo cliente..."></textarea></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn pri" type="submit">Salvar cliente</button>
+      <button class="btn" type="button" id="cancCli">Cancelar</button>
+      <span id="cliMsg" class="small"></span>
+    </div>
+  </form>
+</section>
+
+<!-- NOTAS -->
+<section id="tab-notas" class="hide">
+  <h2>Notas fiscais</h2>
+  <div class="alert a-info small">Estados: <span class="tag t-rasc">Rascunho</span> preparada aqui · <span class="tag t-aprov">Aprovada p/ emissão</span> você autorizou, mas ainda não existe no portal · <span class="tag t-emit">Emitida</span> só depois que o Emissor Nacional confirmou e você registrou o número · <span class="tag t-canc">Cancelada</span> cancelada no portal.</div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <select id="fltStatus" style="width:auto">
+        <option value="">Todas</option><option value="rascunho">Rascunho</option><option value="aprovada">Aprovada p/ emissão</option><option value="emitida">Emitida</option><option value="cancelada">Cancelada</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto">
+    <table><thead><tr><th>Competência</th><th>Cliente</th><th class="num">Valor</th><th>Situação</th><th>Nº / emissão</th><th>Recebimento</th><th></th></tr></thead><tbody id="tNotas"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- NOVA NOTA -->
+<section id="tab-nova" class="hide">
+  <h2>Preparar nota fiscal</h2>
+  <div id="novaBloq"></div>
+  <div id="novaWiz" class="card">
+    <div class="steps" id="steps"></div>
+    <div id="stepBody"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="wBack">Voltar</button>
+      <button class="btn pri right" id="wNext">Avançar</button>
+    </div>
+  </div>
+</section>
+
+<!-- OBRIGAÇÕES -->
+<section id="tab-obrig" class="hide">
+  <h2>Obrigações e vencimentos</h2>
+  <div class="alert a-warn small">Datas de referência gerais do MEI. Confirme sempre no Portal do Simples Nacional: prazos podem mudar por norma nova, e vencimentos em fim de semana ou feriado seguem a regra do próprio portal.</div>
+  <div class="card">
+    <table><thead><tr><th>Obrigação</th><th>Referência</th><th>Vencimento</th><th>Situação</th><th></th></tr></thead><tbody id="tObrig"></tbody></table>
+  </div>
+  <div class="card small muted">
+    <b>DAS-MEI</b>: guia mensal, em regra vence no dia 20 do mês seguinte à competência. <b>DASN-SIMEI</b>: declaração anual do faturamento do ano anterior, em regra até 31 de maio. <b>Relatório mensal de receitas brutas</b>: em regra é exigido do MEI até o dia 20 de cada mês, guardado com as notas, mesmo sem enviar a ninguém.
+  </div>
+</section>
+
+<!-- BACKUP -->
+<section id="tab-backup" class="hide">
+  <h2>Backup e configurações</h2>
+  <div class="card">
+    <h3>Limite anual de faturamento</h3>
+    <div class="grid g2">
+      <div><label>Limite anual usado nos alertas (R$)</label><input id="cfgLimite" inputmode="decimal"></div>
+      <div><label>Conferido em (data em que você confirmou no portal oficial)</label><input id="cfgLimiteData" type="date"></div>
+    </div>
+    <p class="small muted">O valor inicial (R$ 81.000,00) é o da Lei Complementar 123/2006 até onde se sabe, mas <b>precisa ser confirmado</b> no Portal do Simples Nacional, porque há propostas de alteração. No ano de abertura, o limite é proporcional aos meses de atividade.</p>
+    <button class="btn pri" id="cfgSalvar">Salvar configuração</button> <span id="cfgMsg" class="small muted"></span>
+  </div>
+  <div class="card">
+    <h3>Cópia de segurança</h3>
+    <p class="small muted">Os dados ficam somente neste navegador (localStorage). Limpar o navegador apaga tudo. Exporte um arquivo de backup com frequência e guarde em local seguro.</p>
+    <div class="row">
+      <button class="btn pri" id="exp">Exportar backup (.json)</button>
+      <label class="btn" style="margin:0;color:var(--ink)">Importar backup<input type="file" id="imp" accept="application/json" class="hide"></label>
+      <button class="btn bad right" id="zerar">Apagar todos os dados</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  Ferramenta de organização pessoal. Não emite notas, não acessa o portal e não substitui um contador habilitado. A emissão é feita somente no Emissor Nacional da NFS-e (portal oficial), com autenticação feita por você.
+</footer>
+
+<dialog id="dlg"><div class="in" id="dlgIn"></div></dialog>
+
+<script>
+"use strict";
+const KEY = "meiFiscal.v1";
+const STATUS = {rascunho:["Rascunho","t-rasc"],aprovada:["Aprovada p/ emissão","t-aprov"],emitida:["Emitida","t-emit"],cancelada:["Cancelada","t-canc"]};
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+let db = load();
+function blank(){return {mei:{},clientes:[],notas:[],obrig:{},cfg:{limite:81000,limiteData:""}}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d?Object.assign(blank(),d):blank()}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=n=>(Number(n)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>ymd(new Date());
+const mesAtualStr=()=>today().slice(0,7);
+function parseValor(s){if(typeof s==="number")return s;s=String(s||"").trim().replace(/[R$\s]/g,"");if(!s)return NaN;if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");return Number(s)}
+const digits=s=>String(s||"").replace(/\D/g,"");
+function fmtCnpj(s){const d=digits(s);return d.length===14?d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,"$1.$2.$3/$4-$5"):s}
+function cnpjValido(s){const d=digits(s);if(d.length!==14||/^(\d)\1+$/.test(d))return false;
+  const calc=n=>{let sum=0,pos=n-7;for(let i=n;i>=1;i--){sum+=+d[n-i]*pos--;if(pos<2)pos=9}const r=sum%11;return r<2?0:11-r};
+  return calc(12)===+d[12]&&calc(13)===+d[13]}
+const compLabel=c=>{if(!c)return"—";const[y,m]=c.split("-");return MESES[+m-1]+"/"+y};
+const fmtData=d=>d?d.split("-").reverse().join("/"):"—";
+const cliById=id=>db.clientes.find(c=>c.id===id);
+
+/* ---------- navegação ---------- */
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;go(b.dataset.tab)});
+function go(tab){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="tab-"+tab));
+  ({painel:renderPainel,mei:renderMei,clientes:renderClientes,notas:renderNotas,nova:startWizard,obrig:renderObrig,backup:renderBackup})[tab]();window.scrollTo(0,0)}
+
+/* ---------- diálogo de confirmação ---------- */
+function dialog(html,buttons){return new Promise(res=>{const d=$("#dlg");
+  $("#dlgIn").innerHTML=html+'<div class="row" style="margin-top:16px;justify-content:flex-end" id="dlgBtns"></div>';
+  buttons.forEach(([txt,cls,val,check])=>{const b=document.createElement("button");b.className="btn "+(cls||"");b.textContent=txt;
+    b.onclick=()=>{if(check&&!check())return;d.close();res(val)};$("#dlgBtns").appendChild(b)});
+  d.onclose=()=>res(d.returnValue==="x"?null:undefined);d.showModal()})}
+
+/* ---------- PAINEL ---------- */
+function anosDisponiveis(){const s=new Set([new Date().getFullYear()]);db.notas.forEach(n=>n.competencia&&s.add(+n.competencia.slice(0,4)));return[...s].sort((a,b)=>b-a)}
+function renderPainel(){
+  const sel=$("#anoSel"),cur=+sel.value||new Date().getFullYear();
+  sel.innerHTML=anosDisponiveis().map(a=>`<option ${a===cur?"selected":""}>${a}</option>`).join("");
+  const ano=+sel.value, emit=db.notas.filter(n=>n.status==="emitida"&&n.competencia.startsWith(ano+"-"));
+  const tot=emit.reduce((s,n)=>s+n.valor,0), rec=emit.filter(n=>n.recebido).reduce((s,n)=>s+n.valor,0);
+  const mesAtual=mesAtualStr(), totMes=db.notas.filter(n=>n.status==="emitida"&&n.competencia===mesAtual).reduce((s,n)=>s+n.valor,0);
+  $("#kAno").textContent=brl(tot);$("#kAnoSub").textContent=emit.length+" nota(s) emitida(s)";
+  $("#kMes").textContent=brl(totMes);$("#kMesSub").textContent="competência "+compLabel(mesAtual);
+  $("#kRec").textContent=brl(rec);$("#kPen").textContent=brl(tot-rec);
+  const lim=Number(db.cfg.limite)||0, pct=lim?tot/lim*100:0;
+  $("#limBar").style.width=Math.min(pct,100)+"%";$("#limBar").style.background=pct>=100?"var(--bad)":pct>=80?"var(--warn)":"var(--pri)";
+  $("#limTxt").innerHTML=lim?`${brl(tot)} de ${brl(lim)} (${pct.toFixed(1)}%). `+(db.cfg.limiteData?`Limite conferido em ${fmtData(db.cfg.limiteData)}.`:`<b>Limite ainda não conferido no portal oficial</b> (ajuste em Backup).`):"Limite não configurado.";
+  let rows="";for(let m=1;m<=12;m++){const c=ano+"-"+String(m).padStart(2,"0"),ns=emit.filter(n=>n.competencia===c);if(!ns.length)continue;
+    rows+=`<tr><td>${compLabel(c)}</td><td class="num">${ns.length}</td><td class="num">${brl(ns.reduce((s,n)=>s+n.valor,0))}</td><td class="num">${brl(ns.filter(n=>n.recebido).reduce((s,n)=>s+n.valor,0))}</td></tr>`}
+  $("#tMeses").innerHTML=rows||`<tr><td colspan="4" class="muted">Nenhuma nota emitida em ${ano}.</td></tr>`;
+  // alertas
+  const al=[];
+  if(!db.mei.cnpj)al.push(["a-warn","Ficha do MEI ainda não preenchida. Comece em <b>Meu MEI</b>."]);
+  if(db.mei.compat==="nao")al.push(["a-bad","Atividade marcada como <b>incompatível</b> com o MEI. Não emita notas até regularizar; procure um contador."]);
+  else if(db.mei.compat!=="ok")al.push(["a-warn","Compatibilidade entre a atividade real e o enquadramento MEI <b>ainda não verificada</b>. A preparação de notas fica bloqueada."]);
+  if(db.mei.situacao&&!/ativa/i.test(db.mei.situacao))al.push(["a-bad",`Situação cadastral informada: <b>${esc(db.mei.situacao)}</b>. Verifique antes de emitir.`]);
+  if(lim&&pct>=100)al.push(["a-bad",`Faturamento de ${ano} passou do limite configurado. Procure um contador: pode haver desenquadramento.`]);
+  else if(lim&&pct>=80)al.push(["a-warn",`Faturamento de ${ano} já está em ${pct.toFixed(0)}% do limite configurado.`]);
+  const aprov=db.notas.filter(n=>n.status==="aprovada");if(aprov.length)al.push(["a-warn",`${aprov.length} nota(s) aprovada(s) mas <b>não registrada(s) como emitida(s)</b>. Confira no portal antes de qualquer nova tentativa, para não duplicar.`]);
+  const venc=obrigLista().filter(o=>!o.feito&&o.venc<today());if(venc.length)al.push(["a-bad",`${venc.length} obrigação(ões) com vencimento passado e não marcada(s) como feita(s). Veja <b>Obrigações</b>.`]);
+  const prox=obrigLista().filter(o=>!o.feito&&o.venc>=today()&&(new Date(o.venc)-new Date(today()))/864e5<=7);prox.forEach(o=>al.push(["a-info",`${esc(o.nome)} (${esc(o.ref)}) vence em ${fmtData(o.venc)}.`]));
+  $("#alertas").innerHTML=al.map(([c,t])=>`<div class="alert ${c}">${t}</div>`).join("")||`<div class="alert a-ok">Nenhum alerta no momento.</div>`;
+}
+$("#anoSel").onchange=renderPainel;
+
+/* ---------- MEU MEI ---------- */
+function renderMei(){const f=$("#fMei");for(const el of f.elements)if(el.name)el.value=db.mei[el.name]||"";$("#meiMsg").textContent=""}
+$("#fMei").onsubmit=e=>{e.preventDefault();const f=e.target,m={};for(const el of f.elements)if(el.name)m[el.name]=el.value.trim();
+  if(m.cnpj){if(!cnpjValido(m.cnpj)){$("#meiMsg").innerHTML='<span style="color:var(--bad)">CNPJ inválido (dígitos verificadores não conferem).</span>';return}m.cnpj=fmtCnpj(m.cnpj)}
+  m.uf=m.uf.toUpperCase();db.mei=m;save();renderMei();$("#meiMsg").textContent="Ficha salva em "+new Date().toLocaleString("pt-BR")};
+
+/* ---------- CLIENTES ---------- */
+function renderClientes(){$("#fCli").classList.add("hide");
+  $("#tCli").innerHTML=db.clientes.map(c=>`<tr><td>${esc(c.razao)}${c.fantasia?`<div class="small muted">${esc(c.fantasia)}</div>`:""}</td><td>${esc(c.cnpj)}</td><td>${esc(c.municipio)}${c.uf?"/"+esc(c.uf):""}</td><td>${c.valorMensal?brl(c.valorMensal):"—"}</td><td><button class="btn" data-ed="${c.id}">Editar</button></td></tr>`).join("")||`<tr><td colspan="5" class="muted">Nenhum cliente cadastrado.</td></tr>`}
+$("#tCli").onclick=e=>{const id=e.target.dataset.ed;if(id)editCli(cliById(id))};
+$("#novoCli").onclick=()=>editCli(null);
+$("#cancCli").onclick=()=>$("#fCli").classList.add("hide");
+function editCli(c){const f=$("#fCli");f.classList.remove("hide");$("#fCliTit").textContent=c?"Editar cliente":"Novo cliente";$("#cliMsg").textContent="";
+  for(const el of f.elements)if(el.name)el.value=c?(el.name==="valorMensal"&&c.valorMensal?String(c.valorMensal).replace(".",","):c[el.name]||""):"";f.scrollIntoView({behavior:"smooth"})}
+$("#fCli").onsubmit=e=>{e.preventDefault();const f=e.target,c={};for(const el of f.elements)if(el.name)c[el.name]=el.value.trim();
+  if(!cnpjValido(c.cnpj)){$("#cliMsg").innerHTML='<span style="color:var(--bad)">CNPJ inválido.</span>';return}
+  c.cnpj=fmtCnpj(c.cnpj);c.uf=c.uf.toUpperCase();
+  if(c.valorMensal){const v=parseValor(c.valorMensal);if(!(v>0)){$("#cliMsg").innerHTML='<span style="color:var(--bad)">Valor mensal inválido.</span>';return}c.valorMensal=v}else c.valorMensal=null;
+  const dup=db.clientes.find(x=>digits(x.cnpj)===digits(c.cnpj)&&x.id!==c.id);if(dup){$("#cliMsg").innerHTML='<span style="color:var(--bad)">Já existe um cliente com este CNPJ.</span>';return}
+  if(c.id){const i=db.clientes.findIndex(x=>x.id===c.id);db.clientes[i]=c}else{c.id=uid();db.clientes.push(c)}save();renderClientes()};
+
+/* ---------- NOTAS ---------- */
+$("#fltStatus").onchange=renderNotas;
+function renderNotas(){const flt=$("#fltStatus").value;
+  const ns=db.notas.filter(n=>!flt||n.status===flt).sort((a,b)=>(b.competencia||"").localeCompare(a.competencia||"")||b.criadaEm.localeCompare(a.criadaEm));
+  $("#tNotas").innerHTML=ns.map(n=>{const c=cliById(n.clienteId),[st,cls]=STATUS[n.status];
+    const acts=[`<button class="btn" data-act="ver" data-id="${n.id}">Ver</button>`];
+    if(n.status==="rascunho")acts.push(`<button class="btn" data-act="excluir" data-id="${n.id}">Excluir</button>`);
+    if(n.status==="aprovada")acts.push(`<button class="btn ok" data-act="emitida" data-id="${n.id}">Registrar emissão</button>`,`<button class="btn" data-act="voltar" data-id="${n.id}">Voltar a rascunho</button>`);
+    if(n.status==="emitida"){acts.push(`<button class="btn" data-act="receb" data-id="${n.id}">${n.recebido?"Desmarcar recebido":"Marcar recebido"}</button>`,`<button class="btn bad" data-act="cancelar" data-id="${n.id}">Registrar cancelamento</button>`)}
+    return`<tr><td>${compLabel(n.competencia)}</td><td>${esc(c?c.razao:"(cliente removido)")}</td><td class="num">${brl(n.valor)}</td><td><span class="tag ${cls}">${st}</span></td>
+    <td>${n.numero?esc(n.numero)+"<div class='small muted'>"+fmtData(n.dataEmissao)+"</div>":"—"}</td>
+    <td>${n.status==="emitida"?(n.recebido?`<span class="tag t-emit">Recebido ${fmtData(n.dataRecebimento)}</span>`:`<span class="tag t-conf">Pendente</span>`):"—"}</td>
+    <td><div class="row">${acts.join("")}</div></td></tr>`}).join("")||`<tr><td colspan="7" class="muted">Nenhuma nota.</td></tr>`}
+$("#tNotas").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const n=db.notas.find(x=>x.id===b.dataset.id);if(!n)return;
+  const act=b.dataset.act;
+  if(act==="ver"){await dialog(`<h3>Nota — ${compLabel(n.competencia)}</h3>${resumoHtml(n)}`,[["Fechar","pri",1]]);return}
+  if(act==="excluir"){if(await dialog("<h3>Excluir rascunho?</h3><p>O rascunho será apagado deste painel. Nada é alterado no portal.</p>",[["Cancelar","",0],["Excluir","bad",1]])){db.notas=db.notas.filter(x=>x!==n);save();renderNotas()}return}
+  if(act==="voltar"){if(await dialog("<h3>Voltar a rascunho?</h3><p>Faça isso só se a nota <b>não</b> foi emitida no portal. Confira a lista de notas emitidas no Emissor Nacional antes.</p>",[["Cancelar","",0],["Confirmo que não foi emitida","pri",1]])){n.status="rascunho";n.aprovadaEm=null;save();renderNotas()}return}
+  if(act==="emitida"){await registrarEmissao(n);return}
+  if(act==="receb"){if(n.recebido){n.recebido=false;n.dataRecebimento=""}else{const r=await dialog(`<h3>Registrar recebimento</h3><label>Data do recebimento</label><input type="date" id="dRec" value="${today()}">`,[["Cancelar","",0],["Salvar","pri",1]]);if(!r)return;n.recebido=true;n.dataRecebimento=$("#dRec").value||today()}save();renderNotas();return}
+  if(act==="cancelar"){const r=await dialog(`<h3>Registrar cancelamento</h3><p>Este painel <b>não cancela</b> notas. Use só depois de cancelar no Emissor Nacional e ver a confirmação lá.</p><label>Data do cancelamento no portal</label><input type="date" id="dCanc" value="${today()}"><label style="margin-top:8px">Motivo</label><input id="mCanc"><label style="margin-top:10px;display:flex;gap:8px;color:var(--ink)"><input type="checkbox" id="ckCanc" style="width:auto"> Confirmo que o portal mostrou a nota como cancelada.</label>`,
+    [["Voltar","",0],["Registrar cancelamento","bad",1,()=>$("#ckCanc").checked||(alert("Marque a confirmação."),false)]]);
+    if(!r)return;n.status="cancelada";n.dataCancelamento=$("#dCanc").value;n.motivoCancelamento=$("#mCanc").value;save();renderNotas()}};
+
+async function registrarEmissao(n){
+  const r=await dialog(`<h3>Registrar nota emitida</h3><p class="small">Preencha com os dados que <b>aparecem no Emissor Nacional</b> depois da emissão. Não registre se o portal mostrou erro ou não concluiu.</p>
+    <div class="grid g2"><div><label>Número da NFS-e *</label><input id="eNum"></div><div><label>Data de emissão *</label><input id="eData" type="date" value="${today()}"></div></div>
+    <label style="margin-top:8px">Chave de acesso</label><input id="eChave">
+    <label style="margin-top:8px">Onde estão o PDF e o XML (pasta, link)</label><input id="eArq">
+    <label style="margin-top:10px;display:flex;gap:8px;color:var(--ink)"><input type="checkbox" id="ckEm" style="width:auto"> Confirmo que o Emissor Nacional mostrou a nota como emitida.</label>`,
+    [["Voltar","",0],["Registrar como emitida","ok",1,()=>{if(!$("#eNum").value.trim()||!$("#eData").value){alert("Informe número e data.");return false}if(!$("#ckEm").checked){alert("Marque a confirmação.");return false}return true}]]);
+  if(!r)return;Object.assign(n,{status:"emitida",numero:$("#eNum").value.trim(),dataEmissao:$("#eData").value,chave:$("#eChave").value.trim(),arquivos:$("#eArq").value.trim(),recebido:false,dataRecebimento:""});save();renderNotas()}
+
+function resumoHtml(n){const c=cliById(n.clienteId)||{},m=db.mei;
+  const L=(k,v)=>`<dt>${k}</dt><dd>${v===undefined||v===""||v===null?'<span class="muted">—</span>':esc(v)}</dd>`;
+  return`<dl class="sum">
+  ${L("Prestador",m.nomeEmpresarial)}${L("CNPJ prestador",m.cnpj)}${L("Município do prestador",(m.municipio||"")+(m.uf?"/"+m.uf:""))}
+  ${L("Tomador",c.razao)}${L("CNPJ tomador",c.cnpj)}${L("Município do tomador",(c.municipio||"")+(c.uf?"/"+c.uf:""))}${L("E-mail do tomador",c.email)}
+  ${L("Competência",compLabel(n.competencia))}${L("Valor do serviço",brl(n.valor))}
+  ${L("Código de tributação nacional",n.codigoServico)}${L("Local da prestação",n.localPrestacao)}
+  ${L("Descrição do serviço",n.descricao)}${L("Retenções / particularidades",n.retencoes)}
+  ${L("Situação",STATUS[n.status][0])}${n.numero?L("Número",n.numero)+L("Data de emissão",fmtData(n.dataEmissao))+L("Chave de acesso",n.chave)+L("PDF/XML",n.arquivos):""}
+  ${n.status==="cancelada"?L("Cancelada em",fmtData(n.dataCancelamento))+L("Motivo",n.motivoCancelamento):""}
+  </dl>`}
+
+/* ---------- ASSISTENTE DE PREPARAÇÃO ---------- */
+const STEPS=["Cliente","Competência","Valor","Descrição","Validação","Aprovação"];
+let wz=null;
+function startWizard(){
+  const bl=[];
+  if(!db.mei.cnpj)bl.push("Preencha a ficha em <b>Meu MEI</b> (pelo menos o CNPJ).");
+  if(db.mei.compat!=="ok")bl.push("Marque em <b>Meu MEI</b> que a compatibilidade da atividade com o MEI foi <b>verificada</b>. Enquanto isso não for confirmado, não preparamos notas.");
+  if(!db.clientes.length)bl.push("Cadastre pelo menos um cliente.");
+  $("#novaBloq").innerHTML=bl.map(t=>`<div class="alert a-bad">${t}</div>`).join("");
+  $("#novaWiz").classList.toggle("hide",bl.length>0);if(bl.length)return;
+  const t0=new Date(),prev=new Date(t0.getFullYear(),t0.getMonth()-1,1);
+  wz={step:0,n:{clienteId:db.clientes.length===1?db.clientes[0].id:"",competencia:ymd(prev).slice(0,7),valor:"",descricao:"",codigoServico:"",localPrestacao:db.mei.municipio?db.mei.municipio+(db.mei.uf?"/"+db.mei.uf:""):"",retencoes:""},checks:{}};
+  renderStep()}
+function renderStep(){const s=wz.step,n=wz.n,c=cliById(n.clienteId);
+  $("#steps").innerHTML=STEPS.map((t,i)=>`<span class="${i===s?"on":i<s?"done":""}">${i+1}. ${t}</span>`).join("");
+  let h="";
+  if(s===0)h=`<label>Cliente (tomador do serviço)</label><select id="wCli"><option value="">Selecione…</option>${db.clientes.map(x=>`<option value="${x.id}" ${x.id===n.clienteId?"selected":""}>${esc(x.razao)} — ${esc(x.cnpj)}</option>`).join("")}</select>
+    ${c?`<div class="card" style="margin-top:12px;background:#fafbfc"><dl class="sum"><dt>CNPJ</dt><dd>${esc(c.cnpj)}</dd><dt>Endereço</dt><dd>${esc(c.endereco)||"—"}</dd><dt>Município/UF</dt><dd>${esc(c.municipio)||"—"}${c.uf?"/"+esc(c.uf):""}</dd><dt>E-mail</dt><dd>${esc(c.email)||"—"}</dd></dl></div>`:""}`;
+  if(s===1){const dup=dupNotas();h=`<label>Mês e ano de referência do serviço (competência)</label><input type="month" id="wComp" value="${n.competencia}" style="max-width:240px">
+    <p class="small muted">É o mês em que o serviço foi prestado, não necessariamente o mês do pagamento.</p>
+    ${dup.length?`<div class="alert a-bad">Já existe ${dup.length} nota(s) para este cliente nesta competência (${dup.map(d=>STATUS[d.status][0]).join(", ")}). Confira para não emitir em duplicidade.</div>`:""}`}
+  if(s===2)h=`<label>Valor do serviço (R$)</label><input id="wVal" inputmode="decimal" value="${n.valor!==""?String(n.valor).replace(".",","):(c&&c.valorMensal?String(c.valorMensal).replace(".",","):"")}" style="max-width:240px">
+    ${c&&c.valorMensal?`<p class="small muted">Valor mensal cadastrado no contrato: ${brl(c.valorMensal)}.</p>`:""}`;
+  if(s===3)h=`<div class="alert a-info small">A descrição deve ser verdadeira, objetiva e compatível com o serviço realmente prestado e com a sua ocupação no MEI (<b>${esc(db.mei.ocupacao)||"ocupação não informada"}</b>). O código de tributação deve ser confirmado na lista oficial do Emissor Nacional; não use código "parecido" para facilitar.</div>
+    <label>Descrição do serviço</label><textarea id="wDesc" placeholder="Ex.: serviço prestado em [mês/ano] conforme contrato...">${esc(n.descricao)}</textarea>
+    ${c&&c.servico?`<p class="small muted">Serviço no contrato: ${esc(c.servico)}</p>`:""}
+    <div class="grid g2" style="margin-top:10px"><div><label>Código de tributação nacional (confirmado)</label><input id="wCod" value="${esc(n.codigoServico)}"></div><div><label>Local da prestação</label><input id="wLoc" value="${esc(n.localPrestacao)}"></div></div>
+    <label style="margin-top:10px">Retenções ou particularidades (deixe em branco se não houver nenhuma confirmada)</label><input id="wRet" value="${esc(n.retencoes)}">`;
+  if(s===4){const ck=[["atividade","A atividade pode ser exercida no meu enquadramento MEI."],["real","A descrição corresponde ao trabalho realmente prestado."],["tomador","O tomador está corretamente identificado (razão social e CNPJ)."],["valor","O valor corresponde ao pagamento contratado para o período."],["comp","A competência é o período correto."],["ret","Verifiquei se há retenção ou outra particularidade aplicável."],["codigo","O código de tributação foi conferido na lista oficial."]];
+    h=`<h3>Resumo dos dados</h3>${resumoHtml(Object.assign({status:"rascunho"},n))}<h3 style="margin-top:16px">Conferência</h3>`+ck.map(([k,t])=>`<label style="display:flex;gap:8px;color:var(--ink);margin:6px 0"><input type="checkbox" data-ck="${k}" ${wz.checks[k]?"checked":""} style="width:auto"> ${t}</label>`).join("")+
+    `<div class="row" style="margin-top:12px"><button class="btn" id="wSalvarRasc">Salvar como rascunho e sair</button></div>`}
+  if(s===5)h=`<div class="alert a-warn">Ao aprovar, a nota fica como <b>Aprovada para emissão</b>. Ela <b>ainda não existe</b>: a emissão acontece só no Emissor Nacional da NFS-e, com login feito por você. Depois, volte em <b>Notas fiscais</b> e registre o número que o portal mostrar.</div>
+    ${resumoHtml(Object.assign({status:"rascunho"},n))}
+    <label style="display:flex;gap:8px;color:var(--ink);margin-top:14px"><input type="checkbox" id="wAut" style="width:auto"> Autorizo expressamente a emissão desta nota com os dados acima.</label>`;
+  $("#stepBody").innerHTML=h;
+  $("#wBack").disabled=s===0;$("#wNext").textContent=s===5?"Aprovar para emissão":"Avançar";$("#wNext").className="btn right "+(s===5?"ok":"pri");
+  if(s===0)$("#wCli").onchange=e=>{n.clienteId=e.target.value;renderStep()};
+  if(s===1)$("#wComp").onchange=e=>{n.competencia=e.target.value;renderStep()};
+  if(s===4){document.querySelectorAll("[data-ck]").forEach(el=>el.onchange=()=>wz.checks[el.dataset.ck]=el.checked);$("#wSalvarRasc").onclick=()=>{salvarNota("rascunho");go("notas")}}
+}
+function dupNotas(){return db.notas.filter(x=>x.clienteId===wz.n.clienteId&&x.competencia===wz.n.competencia&&x.status!=="cancelada")}
+function coletar(){const n=wz.n,s=wz.step;
+  if(s===0&&!n.clienteId)return"Selecione o cliente.";
+  if(s===1){n.competencia=$("#wComp").value;if(!n.competencia)return"Informe a competência.";if(n.competencia>mesAtualStr())return"A competência está no futuro. Confira o mês."}
+  if(s===2){const v=parseValor($("#wVal").value);if(!(v>0))return"Informe um valor válido.";n.valor=Math.round(v*100)/100}
+  if(s===3){n.descricao=$("#wDesc").value.trim();n.codigoServico=$("#wCod").value.trim();n.localPrestacao=$("#wLoc").value.trim();n.retencoes=$("#wRet").value.trim();
+    if(n.descricao.length<10)return"Escreva uma descrição do serviço.";if(!n.codigoServico)return"Informe o código de tributação nacional confirmado na lista oficial."}
+  if(s===4){const tot=document.querySelectorAll("[data-ck]").length,ok=document.querySelectorAll("[data-ck]:checked").length;if(ok<tot)return"Marque todos os itens da conferência. Se algum não puder ser confirmado, salve como rascunho e esclareça antes."}
+  if(s===5&&!$("#wAut").checked)return"Marque a autorização expressa para aprovar.";
+  return""}
+function salvarNota(status){const n=Object.assign({},wz.n,{id:uid(),status,criadaEm:new Date().toISOString(),aprovadaEm:status==="aprovada"?new Date().toISOString():null,numero:"",recebido:false});
+  if(n.valor==="")n.valor=0;db.notas.push(n);save()}
+$("#wBack").onclick=()=>{if(wz.step>0){if(wz.step===3)coletarSilencioso();wz.step--;renderStep()}};
+function coletarSilencioso(){const n=wz.n;n.descricao=$("#wDesc").value;n.codigoServico=$("#wCod").value;n.localPrestacao=$("#wLoc").value;n.retencoes=$("#wRet").value}
+$("#wNext").onclick=async()=>{const err=coletar();if(err){await dialog(`<h3>Atenção</h3><p>${esc(err)}</p>`,[["Ok","pri",1]]);return}
+  if(wz.step===1&&dupNotas().length){const r=await dialog("<h3>Possível duplicidade</h3><p>Já existe nota para este cliente nesta competência. Só continue se for realmente um serviço diferente (por exemplo, um serviço extra).</p>",[["Voltar","",0],["É outro serviço, continuar","pri",1]]);if(!r)return}
+  if(wz.step<5){wz.step++;renderStep();return}
+  salvarNota("aprovada");await dialog("<h3>Nota aprovada para emissão</h3><p>Agora emita no <b>Emissor Nacional da NFS-e</b> com estes dados. Depois que o portal confirmar, registre o número em <b>Notas fiscais → Registrar emissão</b>.</p><p class='small muted'>Ela ainda <b>não</b> conta no faturamento: só notas registradas como emitidas contam.</p>",[["Ir para Notas fiscais","pri",1]]);go("notas")};
+
+/* ---------- OBRIGAÇÕES ---------- */
+function obrigLista(){const out=[],now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const abertura=db.mei.abertura||"";
+  for(let k=-3;k<=0;k++){const d=new Date(y,m+k,1),ref=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(abertura&&ref<abertura.slice(0,7))continue;
+    const v=ymd(new Date(d.getFullYear(),d.getMonth()+1,20));const id="das-"+ref;out.push({id,nome:"DAS-MEI",ref:compLabel(ref),venc:v,feito:!!db.obrig[id]})}
+  for(const ano of [y-1]){const id="dasn-"+ano;if(abertura&&ano<+abertura.slice(0,4))continue;out.push({id,nome:"DASN-SIMEI",ref:"ano "+ano,venc:(ano+1)+"-05-31",feito:!!db.obrig[id]})}
+  return out.sort((a,b)=>a.venc.localeCompare(b.venc))}
+function renderObrig(){$("#tObrig").innerHTML=obrigLista().map(o=>{const atras=!o.feito&&o.venc<today();
+  return`<tr><td>${o.nome}</td><td>${o.ref}</td><td>${fmtData(o.venc)}</td><td>${o.feito?'<span class="tag t-emit">Feito</span>':atras?'<span class="tag t-canc">Vencido</span>':'<span class="tag t-rasc">A fazer</span>'}</td><td><button class="btn" data-ob="${o.id}">${o.feito?"Desmarcar":"Marcar como feito"}</button></td></tr>`}).join("")}
+$("#tObrig").onclick=e=>{const id=e.target.dataset.ob;if(!id)return;if(db.obrig[id])delete db.obrig[id];else db.obrig[id]=today();save();renderObrig()};
+
+/* ---------- BACKUP ---------- */
+function renderBackup(){$("#cfgLimite").value=String(db.cfg.limite||"").replace(".",",");$("#cfgLimiteData").value=db.cfg.limiteData||"";$("#cfgMsg").textContent=""}
+$("#cfgSalvar").onclick=()=>{const v=parseValor($("#cfgLimite").value);if(!(v>0)){$("#cfgMsg").textContent="Valor inválido.";return}db.cfg.limite=v;db.cfg.limiteData=$("#cfgLimiteData").value;save();$("#cfgMsg").textContent="Salvo."};
+$("#exp").onclick=()=>{const blob=new Blob([JSON.stringify(Object.assign({exportadoEm:new Date().toISOString()},db),null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mei-fiscal-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href)};
+$("#imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.notas)||!Array.isArray(d.clientes))throw 0;
+  if(await dialog(`<h3>Importar backup?</h3><p>Os dados atuais deste navegador serão <b>substituídos</b> pelo arquivo (${d.clientes.length} cliente(s), ${d.notas.length} nota(s)). Exporte um backup antes, se precisar.</p>`,[["Cancelar","",0],["Substituir","pri",1]])){delete d.exportadoEm;db=Object.assign(blank(),d);save();go("painel")}}
+  catch(_){await dialog("<h3>Arquivo inválido</h3><p>Não parece um backup do MEI Fiscal.</p>",[["Ok","pri",1]])}e.target.value=""};
+$("#zerar").onclick=async()=>{const r=await dialog(`<h3>Apagar todos os dados?</h3><p>Isso apaga ficha, clientes, notas e obrigações <b>deste navegador</b>. Não afeta nada no portal. Para confirmar, digite APAGAR.</p><input id="zConf">`,
+  [["Cancelar","",0],["Apagar tudo","bad",1,()=>$("#zConf").value.trim()==="APAGAR"||(alert("Digite APAGAR para confirmar."),false)]]);if(r){db=blank();save();go("painel")}};
+
+renderPainel();
+</script>
+</body>
+</html>
