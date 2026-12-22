@@ -6,6 +6,7 @@ import * as P from './projects.ts'
 import * as R from './render.ts'
 import * as L from './library.ts'
 import * as OV from './openverse.ts'
+import * as ES from './earshot.ts'
 import { aiStatus, aiTurn, setAi } from './ai.ts'
 import { ffCaps } from './ff.ts'
 import { cancel, events, list } from './jobs.ts'
@@ -75,6 +76,9 @@ on('POST', '/api/library/:id/use', async ({ p }) => { const m = await L.useSound
 
 on('GET', '/api/openverse', ({ q }) => OV.searchOpen(q.get('q') ?? ''))
 on('POST', '/api/openverse/:id/use', async ({ p }) => M.publicRef(await OV.useOpen(p[0])))
+on('GET', '/api/earshot', () => ({ ready: ES.hasEarshot() }))
+on('POST', '/api/earshot', async ({ req }) => { const b = await json(req), r = await ES.makeSound(String(b.q ?? ''), +b.n || 0); return { ...r, media: M.publicRef(r.media) } })
+on('POST', '/api/earshot/pick', async ({ req }) => { const b = await json(req), m = await ES.tryMake(String(b.q ?? ''), +b.max || 5, +b.n || 0); return m ? M.publicRef(m) : null })
 on('POST', '/api/openverse/pick', async ({ req }) => { const b = await json(req), m = await OV.pickOpen(String(b.q ?? ''), +b.max || 5); return m ? M.publicRef(m) : null })
 
 on('POST', '/api/render', async ({ req, port }) => { const b = await json(req); return R.startRender(b.project, b.settings, port) })

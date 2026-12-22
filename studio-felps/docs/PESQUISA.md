@@ -20,7 +20,7 @@ Nenhum código de terceiros foi copiado. As decisões consideram licença, manut
 
 | Projeto | Situação |
 |---|---|
-| [Earshot](https://github.com/Leonxlnx/earshot) (MIT segundo o GitHub) | Efeitos sonoros em código. **Não instalado**: o acesso ao repositório não foi autorizado na sessão de desenvolvimento. O estúdio usa sintetizador próprio (`server/synth.ts`) |
+| [Earshot](https://github.com/Leonxlnx/earshot) (MIT) | **Integrado** como programa externo opcional (`server/earshot.ts`), na versão `613c867`, revisada antes de instalar: sem envio de dados, sem shell, sons derivados de gravações CC0. Skill em `.claude/skills/earshot` |
 | [Sound Effects, de Barty-Bart/motion-graphics](https://github.com/Barty-Bart/motion-graphics) (MIT, sons CC0) | **Instalada** em `.claude/skills/sound-effects`, depois de lida por inteiro. Foi ajustada para manter a voz original e mixar em -14 LUFS; ver `AJUSTES.md` na pasta. É uma skill do Claude Code, separada do botão Sonorizar do estúdio |
 | [Openverse](https://openverse.org) | Integrado em `server/openverse.ts`. Busca e download testados com o serviço real em 22/12/2026 (um som CC0); a escolha automática, com servidor simulado, porque o limite diário sem chave se esgotou |
 

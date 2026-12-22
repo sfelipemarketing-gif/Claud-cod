@@ -39,4 +39,5 @@ Gerado de `skills/licenses.json` (lido dos pacotes instalados por `npm run skill
 - **faster-whisper** (MIT): opcional, para transcrição.
 - **Sons e trilhas da biblioteca**: originais, sintetizados por `server/synth.ts`, CC0 1.0.
 - **Áudios do Openverse**: cada um com a própria licença. Os CC BY exigem crédito; veja em Ferramentas e licenças → Créditos.
+- **Earshot** (MIT): opcional, instalado por `npm run instalar-earshot` com numpy, scipy, soundfile, numba e llvmlite (BSD e Apache-2.0) e soxr (LGPL-2.1+), em ambiente separado e não distribuídos com o estúdio. Os sons criados são seus para usar. Os modelos derivam de gravações CC0.
 - **Skill Sound Effects** (`.claude/skills/sound-effects`): código MIT de Barty-Bart; sons CC0 1.0 de Kenney e Freesound, com autoria em `LICENSES.md` da pasta. Usa librosa (ISC), soundfile, numpy e scipy (BSD) e matplotlib (licença própria, compatível com BSD), instalados à parte em ambiente Python.

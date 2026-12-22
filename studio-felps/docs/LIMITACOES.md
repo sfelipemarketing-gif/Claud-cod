@@ -11,6 +11,8 @@
 - **Profundidade de campo** é simulada. Cor em Rec.709; HDR vira SDR.
 - Um render por vez. Sem placa de vídeo, 6 segundos em 1080×1920 levaram cerca de 90 segundos no ambiente de teste.
 
+- **Earshot**: entende descrições em inglês (e alemão). A primeira criação leva alguns segundos. A escuta por IA (1,1 GB de modelos) não foi instalada.
+
 ## Não testado
 - Escolha automática de sons no Openverse real (busca e download avulsos funcionaram; o limite diário sem chave acabou) e uso com chave do Openverse.
 - Claude com chave real, transcrição e codificação por placa de vídeo: sem acesso no ambiente de desenvolvimento.

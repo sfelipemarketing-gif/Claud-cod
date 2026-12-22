@@ -15,14 +15,14 @@ const PRIO: CueKind[] = ['logo', 'virada-queda', 'virada-alta', 'transicao', 'di
 /** nível do pico do efeito em relação à voz/música naquele ponto, em dB */
 const LEVEL: Record<CueKind, number> = { logo: 2, 'virada-alta': -2, 'virada-queda': 1, transicao: -5, texto: -7, digitacao: -11, corte: -10 }
 /** opções da biblioteca própria (alternadas para não repetir) e busca em inglês para acervos abertos */
-const PICK: Record<CueKind, { lib: string[]; q: string[]; max: number }> = {
-  logo: { lib: ['sd-assinatura'], q: ['cinematic hit', 'piano hit'], max: 7 },
+const PICK: Record<CueKind, { lib: string[]; q: string[]; make?: string[]; max: number }> = {
+  logo: { lib: ['sd-assinatura'], q: ['cinematic hit', 'piano hit'], make: ['deep soft boom'], max: 7 },
   'virada-alta': { lib: ['sd-folego'], q: ['reverse cymbal', 'reverse piano'], max: 6 },
   'virada-queda': { lib: ['sd-vazio'], q: ['sub drop', 'low rumble'], max: 6 },
-  transicao: { lib: ['sd-ar', 'sd-ar-grave', 'movimento-tecido'], q: ['cloth movement', 'fabric rustle'], max: 2.5 },
+  transicao: { lib: ['sd-ar', 'sd-ar-grave', 'movimento-tecido'], q: ['cloth movement', 'fabric rustle'], make: ['cloth rustle', 'paper slide'], max: 2.5 },
   texto: { lib: ['sd-toque', 'sd-madeira', 'foley-papel'], q: ['wood tap', 'paper slide'], max: 1.5 },
   digitacao: { lib: ['ui-teclado'], q: ['keyboard typing'], max: 12 },
-  corte: { lib: ['sd-toque-grave', 'movimento-tecido', 'mecanico-obturador'], q: ['muffled thud', 'camera shutter'], max: 1.5 },
+  corte: { lib: ['sd-toque-grave', 'movimento-tecido', 'mecanico-obturador'], q: ['muffled thud', 'camera shutter'], make: ['soft thump', 'camera shutter'], max: 1.5 },
 }
 const db = (v: number) => 20 * Math.log10(Math.max(1e-6, v))
 
@@ -78,17 +78,21 @@ export function peakOf(a: AudioAnalysis): { t: number; db: number } {
 }
 export const clearDesign = (p: Project) => { const n = p.clips.length; p.clips = p.clips.filter((c) => !(c.tag === 'sfx' && c.name.startsWith(SD))); return n - p.clips.length }
 
-export async function soundDesign(x: Ctx, main: Clip[], o: { source?: string; density?: string; track: (f: number, dur: number) => string }): Promise<{ placed: { cue: SoundCue; name: string; open: boolean; gain: number }[]; failed: string }> {
+export async function soundDesign(x: Ctx, main: Clip[], o: { source?: string; density?: string; track: (f: number, dur: number) => string }): Promise<{ placed: { cue: SoundCue; name: string; from: string; gain: number }[]; failed: string }> {
   clearDesign(x.p)
-  const { p } = x, fps = p.settings.fps, cues = await findCues(x, main, o.density === 'marcante' ? 1.8 : o.density === 'discreto' ? 0.5 : 1), e = await energy(x), use: Partial<Record<CueKind, number>> = {}, placed: { cue: SoundCue; name: string; open: boolean; gain: number }[] = [], cache = new Map<string, MediaRef | undefined>()
-  let failed = ''
+  const { p } = x, fps = p.settings.fps, cues = await findCues(x, main, o.density === 'marcante' ? 1.8 : o.density === 'discreto' ? 0.5 : 1), e = await energy(x), use: Partial<Record<CueKind, number>> = {}, placed: { cue: SoundCue; name: string; from: string; gain: number }[] = [], cache = new Map<string, MediaRef | undefined>()
+  let failed = '', noOpen = false, noMake = false
   for (const c of cues) {
     const n = (use[c.kind] = (use[c.kind] ?? -1) + 1), k = PICK[c.kind]
-    let m: MediaRef | undefined, open = false
-    if (o.source === 'openverse' && !failed) {
+    let m: MediaRef | undefined, from = 'estudio'
+    if (o.source === 'openverse' && !noOpen) {
       const q = k.q[n % k.q.length]
-      if (!cache.has(q)) try { cache.set(q, await x.svc.openSound?.(q, k.max)) } catch (er) { failed = (er as Error).message }
-      m = cache.get(q); open = !!m
+      if (!cache.has(q)) try { cache.set(q, await x.svc.openSound?.(q, k.max)) } catch (er) { noOpen = true; failed = (er as Error).message }
+      m = cache.get(q); if (m) from = 'openverse'
+    }
+    if (!m && (o.source === 'openverse' || o.source === 'earshot') && !noMake) {
+      const l = k.make ?? k.q
+      try { m = await x.svc.makeSound?.(l[n % l.length], k.max, Math.floor(n / l.length) % 4); if (m) from = 'earshot' } catch (er) { noMake = true; failed ||= (er as Error).message }
     }
     m ??= await x.svc.useSound(k.lib[n % k.lib.length])
     if (!p.media.some((q) => q.id === m!.id)) p.media.push(m)
@@ -101,7 +105,7 @@ export async function soundDesign(x: Ctx, main: Clip[], o: { source?: string; de
     const clip = O.placeMedia(p, m.id, Math.max(0, start), o.track(Math.max(0, start), dur / fps), { tag: 'sfx', name: SD + m.name.replace(/\.\w+$/, ''), in: cut, dur })
     if (!clip) continue
     clip.audio.gain = gain; if (dur < full) clip.audio.fadeOut = Math.min(Math.round(dur / 3), Math.round(fps * 0.4))
-    placed.push({ cue: c, name: m.name.replace(/\.\w+$/, ''), open, gain })
+    placed.push({ cue: c, name: m.name.replace(/\.\w+$/, ''), from, gain })
   }
   return { placed, failed }
 }

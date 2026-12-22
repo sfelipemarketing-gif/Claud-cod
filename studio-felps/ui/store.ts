@@ -146,6 +146,7 @@ export async function placeSound(id: string, f: number, trackId?: string) {
 }
 export const services = (): Services => ({
   analyze: (id) => api(`media/${id}/analysis`), library: get().library, useSound: async (id) => publicRef(await useLibrary(id)),
+  makeSound: async (q, max, n) => { const m = await api('earshot/pick', { body: { q, max, n } }); if (m) { onMedia(m); return publicRef(m) } },
   openSound: async (q, max) => { const m = await api('openverse/pick', { body: { q, max } }); if (m) { onMedia(m); return publicRef(m) } },
   matchCut: (a, ta, b, from, to) => api('matchcut', { body: { a, ta, b, from, to } }),
   derive: async (id, op, from, dur) => { const m = await api(`media/${id}/derive`, { body: { op, from, dur } }); onMedia(m); return publicRef(m) },

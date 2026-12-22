@@ -36,7 +36,13 @@ Na aba **Sons → Sonorizar**, ou pedindo "faça o sound design do vídeo". Ele 
 npm run sonorizar -- video.mp4 video-sonorizado.mp4
 ```
 
-Opções: `--openverse` (busca primeiro no acervo aberto), `--discreto`, `--marcante`, `--musica trilha.wav`.
+Opções: `--openverse` (busca no acervo aberto e cria com o Earshot o que não achar), `--earshot` (cria todos em código), `--discreto`, `--marcante`, `--musica trilha.wav`.
+
+Para criar sons em código, instale o [Earshot](https://github.com/Leonxlnx/earshot) uma vez (Python 3.10+ e Git, cerca de 350 MB). Depois, use também a aba **Sons → Criar**:
+
+```bash
+npm run instalar-earshot
+```
 
 No Claude Code, a skill `sound-effects` (em `.claude/skills`) faz o mesmo com sons gravados reais e gera um relatório para ouvir e trocar cada som. Precisa de Python 3.10+; ela cria o próprio ambiente na primeira vez.
 

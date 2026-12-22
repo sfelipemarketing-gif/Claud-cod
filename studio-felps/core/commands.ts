@@ -19,6 +19,8 @@ export interface Services {
   matchCut(a: string, ta: number, b: string, from: number, to: number): Promise<{ time: number; score: number }>
   /** busca e baixa um som de acervo aberto; undefined = nada adequado */
   openSound?(query: string, max: number): Promise<MediaRef | undefined>
+  /** cria um som em código (Earshot); undefined = não instalado ou nada adequado */
+  makeSound?(query: string, max: number, variation: number): Promise<MediaRef | undefined>
   derive(id: string, op: string, from: number, dur: number): Promise<MediaRef>
   transcribe?(id: string): Promise<Cue[]>
 }
@@ -335,14 +337,15 @@ export const COMMANDS: Command[] = [
   },
   {
     name: 'soundDesign', title: 'Sound design', skill: 'sound-design', desc: 'Sonoriza a timeline inteira: identifica cortes (inclusive dentro de um vídeo pronto), transições, textos, logo e viradas de energia; escolhe um som para cada momento, alinha o pico no quadro exato, equilibra com a voz e a música e define a exportação em -14 LUFS. Refazer substitui só os sons criados por este comando.',
-    props: { source: str('"estudio" usa só sons próprios; "openverse" busca primeiro no acervo aberto. Use openverse só se o usuário pedir', ['estudio', 'openverse']), density: str('quantidade e presença', ['discreto', 'equilibrado', 'marcante']) },
+    props: { source: str('"estudio" usa só sons próprios; "openverse" busca primeiro no acervo aberto e cria com o Earshot o que não achar; "earshot" cria todos em código. Use openverse ou earshot só se o usuário pedir', ['estudio', 'openverse', 'earshot']), density: str('quantidade e presença', ['discreto', 'equilibrado', 'marcante']) },
     async run(a, x) {
       if (!x.p.clips.some((c) => c.enabled && c.type !== 'audio')) throw new NeedInfo('Coloque o vídeo na timeline para eu criar o sound design.')
       const r = await soundDesign(x, mainClips(x.p), { ...a, track: (f, d) => sfxTrack(x.p, f, d) }); x.p.master.target = -14
-      if (r.failed) x.warn(`${r.failed} Usei os sons próprios do estúdio.`)
+      if (r.failed) x.warn(`${r.failed} Completei com as outras fontes.`)
       if (!r.placed.length) return 'Não encontrei momentos que peçam som. A exportação ficou em −14 LUFS'
-      const open = r.placed.filter((q) => q.open).length
-      return `${pl(r.placed.length, 'som', 'sons')} no quadro exato${open ? ` (${open} do Openverse)` : ''}, exportação em −14 LUFS:\n${r.placed.map((q) => `${sec(x, q.cue.f)}s, ${q.cue.why}: ${q.name}, ${String(q.gain).replace('.', ',')} dB`).join('\n')}`
+      const from = [['openverse', 'do Openverse'], ['earshot', 'do Earshot']].map(([k, n]) => [r.placed.filter((q) => q.from === k).length, n] as const).filter(([n]) => n).map((q) => q.join(' ')).join(', ')
+      if (a.source === 'earshot' && !from && !r.failed) x.warn('O Earshot não está instalado ou não tinha sons adequados.')
+      return `${pl(r.placed.length, 'som', 'sons')} no quadro exato${from ? ` (${from})` : ''}, exportação em −14 LUFS:\n${r.placed.map((q) => `${sec(x, q.cue.f)}s, ${q.cue.why}: ${q.name}, ${String(q.gain).replace('.', ',')} dB`).join('\n')}`
     },
   },
   {

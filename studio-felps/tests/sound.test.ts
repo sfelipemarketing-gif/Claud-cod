@@ -1,6 +1,6 @@
 /** Sound design: detecção de momentos, alinhamento medido no quadro, equilíbrio e acervo aberto (servidor simulado). */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -81,5 +81,30 @@ describe('Openverse', () => {
     const r = await ask(await start(), 'Faça o sound design buscando no Openverse'); expect(r.plan.steps).toMatchObject([{ cmd: 'soundDesign', args: { source: 'openverse' } }]); expect(r.results.every((s) => s.ok)).toBe(true); expect(r.project.clips.some((c) => c.mediaId?.startsWith('ov_'))).toBe(true); expect(r.project.clips.some((c) => c.mediaId?.startsWith('lib_sd'))).toBe(true)
     expect(getMedia(r.project, 'ov_' + U(3))!.license!.attribution).toContain('Ana')
     mode = '429'; rmSync(join(data, 'biblioteca', 'openverse-buscas.json')); const z = await ask(await start(), 'Faça o sound design com o Openverse'); mode = 'ok'; expect(JSON.stringify(z)).toContain('limite de buscas'); expect(z.project.clips.some((c) => c.name.startsWith(SD))).toBe(true)
+  })
+})
+
+describe('Earshot', () => {
+  let ES: typeof import('../server/earshot.ts'), log = join(data, 'args.txt'), calls = () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l) as string[]) : [])
+  beforeAll(async () => {
+    const { renderSound, SOUNDS } = await import('../server/synth.ts'), wav = join(data, 'base.wav'), exe = join(data, 'earshot-falso'); writeFileSync(wav, renderSound(SOUNDS.find((s) => s.id === 'sd-madeira')!))
+    // programa falso com a mesma saída do Earshot
+    writeFileSync(exe, `#!${process.execPath}\nconst fs=require('fs'),a=process.argv.slice(2),q=a[1],o=a[a.indexOf('-o')+1];fs.appendFileSync(${JSON.stringify(log)},JSON.stringify(a)+'\\n');fs.copyFileSync(${JSON.stringify(wav)},o)\nconsole.log('x.wav: tock/wood (0.24 s, peak at 0.00 s, -18 LUFS, '+(/ruim/.test(q)?'clipped':'clean')+') [wood]');if(/alarm/.test(q))console.log('earshot makes no fire alarm; timer/done is only the nearest sound it has')\n`, { mode: 0o755 })
+    process.env.FELPS_EARSHOT = exe; ES = await import('../server/earshot.ts')
+    svc.makeSound = async (q, x, n) => { const m = await ES.tryMake(q, x, n); if (m) { await M.settled(m.id); return M.publicRef(m) } }
+  })
+  afterAll(() => { delete process.env.FELPS_EARSHOT })
+  it('texto do usuário nunca vira opção; resultado fica em cache; som ruim ou só parecido não entra sozinho', async () => {
+    const r = await ES.makeSound('--help -o /etc/x; $(id) wood tap', 0); expect(calls().at(-1)!.slice(0, 3)).toEqual(['make', 'help -o etc x id wood tap', '-o']); expect(r).toMatchObject({ design: 'tock/wood', exact: true }); expect(r.media.license?.license).toMatch(/MIT/)
+    const n = calls().length; expect((await ES.makeSound('--help -o /etc/x; $(id) wood tap', 0)).design).toBe('tock/wood'); expect(calls().length).toBe(n)
+    await expect(ES.makeSound('ruim')).rejects.toThrow(/qualidade/); await expect(ES.makeSound('--- ;')).rejects.toThrow(/Descreva/)
+    expect((await ES.makeSound('fire alarm')).exact).toBe(false); expect(await ES.tryMake('fire alarm', 5)).toBeUndefined()
+  })
+  it('sound design: Openverse primeiro, Earshot no que faltar; "em código" cria tudo; sem pedir, não usa', async () => {
+    mode = 'ok'; rmSync(join(data, 'biblioteca', 'openverse-buscas.json'), { force: true })
+    const from = (p: Project) => p.clips.filter((c) => c.name.startsWith(SD)).map((c) => (c.mediaId!.startsWith('ov_') ? 'openverse' : c.mediaId!.startsWith('es_') ? 'earshot' : 'estudio'))
+    const a = await ask(await start(), 'Faça o sound design buscando no Openverse'); expect(new Set(from(a.project))).toEqual(new Set(['openverse', 'earshot']))
+    const b = await ask(await start(), 'Faça o sound design com o Earshot'); expect(new Set(from(b.project))).toEqual(new Set(['earshot']))
+    const c = await ask(await start(), 'Faça o sound design'); expect(new Set(from(c.project))).toEqual(new Set(['estudio']))
   })
 })
