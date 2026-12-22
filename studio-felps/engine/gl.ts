@@ -76,7 +76,7 @@ export class GL {
     if (i >= 0) return this.pool.splice(i, 1)[0]
     if (this.pool.length > 14) for (const t of this.pool.splice(0, 7)) { this.gl.deleteTexture(t.t); this.gl.deleteFramebuffer(t.fb) }
     const gl = this.gl, t = gl.createTexture()!, fb = gl.createFramebuffer()!
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t) // unidade 15 reservada: criar textura nunca troca as já ligadas para o desenho
     gl.texStorage2D(gl.TEXTURE_2D, 1, this.float ? gl.RGBA16F : gl.RGBA8, w, h)
     this.params(false)
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0)
@@ -92,7 +92,7 @@ export class GL {
   /** envia imagem/vídeo/canvas/bytes para uma textura (criada se necessário) */
   upload(src: TexImageSource | Uint8Array, w: number, h: number, old?: Tex, mip = false, premul = true): Tex {
     const gl = this.gl, t = old?.t ?? gl.createTexture()!
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t)
+    gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t) // unidade 15 reservada: criar textura nunca troca as já ligadas para o desenho
     const raw = src instanceof Uint8Array
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premul && !raw)
     if (raw) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, src as Uint8Array<ArrayBuffer>)

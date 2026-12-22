@@ -51,7 +51,7 @@ export class Assets {
       if (!r.ok) throw new Error('LUT indisponível')
       const l = parseCube(await r.text()), gl = this.gl.gl, t = gl.createTexture()!, n = l.size ** 3, px = new Float32Array(n * 4)
       for (let i = 0; i < n; i++) { for (let q = 0; q < 3; q++) px[i * 4 + q] = Math.min(1, Math.max(0, l.data[i * 3 + q])); px[i * 4 + 3] = 1 }
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+      gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_3D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
       gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, l.size, l.size, l.size, 0, gl.RGBA, gl.FLOAT, px)
       for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, p, gl.LINEAR)
       for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, p, gl.CLAMP_TO_EDGE)

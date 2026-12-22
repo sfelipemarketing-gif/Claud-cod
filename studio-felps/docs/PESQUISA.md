@@ -1,0 +1,27 @@
+# Pesquisa de ferramentas
+
+Nenhum código de terceiros foi copiado. As decisões consideram licença, manutenção e risco.
+
+## Não usados por causa da licença
+
+| Projeto | Motivo |
+|---|---|
+| [Remotion](https://www.remotion.dev/docs/license) | [Licença](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md) gratuita só para pessoas e empresas pequenas |
+| [GSAP](https://gsap.com/community/standard-license/) | Restringe ferramentas visuais concorrentes. Lido por resultado de busca, não na página |
+| `remotion-dev/skills` | Sem licença declarada |
+| `calesthio/OpenMontage` | AGPL-3.0 |
+| pedalboard, ffmpeg-static, @ffmpeg/core | GPL na distribuição |
+
+## Consultados como referência
+
+`kajisho5/ffmpeg-skill`, `LottieFiles/motion-design-skill`, `iart-ai/motion-skills`, `charlie947/motion-graphics-skills`, `digitalsamba/claude-code-video-toolkit`, `dylantarre/animation-principles`, OpenCut, openreel-video e omniclip, todos MIT.
+
+## Sound design
+
+| Projeto | Situação |
+|---|---|
+| [Earshot](https://github.com/Leonxlnx/earshot) (MIT segundo o GitHub) | Efeitos sonoros em código. **Não instalado**: o acesso ao repositório não foi autorizado na sessão de desenvolvimento. O estúdio usa sintetizador próprio (`server/synth.ts`) |
+| [Sound Effects, de Barty-Bart/motion-graphics](https://github.com/Barty-Bart/motion-graphics) | Candidata mais próxima ao nome pedido. **Não instalada nem lida**, pelo mesmo motivo. A função está em `core/sound.ts`, escrita do zero |
+| [Openverse](https://openverse.org) | Integrado em `server/openverse.ts`. Testado com servidor simulado, porque o endereço estava bloqueado na rede de desenvolvimento |
+
+FFmpeg: ver [aspectos legais](https://www.ffmpeg.org/legal.html).

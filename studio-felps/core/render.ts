@@ -17,7 +17,7 @@ export interface RenderSettings {
 }
 export const isAudioOnly = (f: RenderSettings['format']) => f === 'wav' || f === 'm4a' || f === 'mp3'
 export function defRender(p: Project, dur: number): RenderSettings {
-  return { name: p.name, format: 'mp4', vcodec: 'h264', acodec: 'aac', width: p.settings.width, height: p.settings.height, fps: p.settings.fps, mode: 'qualidade', quality: 'alta', bitrate: 12, abitrate: 256, from: 0, to: dur, audio: true, hw: false, loudness: 0, alpha: false }
+  return { name: p.name, format: 'mp4', vcodec: 'h264', acodec: 'aac', width: p.settings.width, height: p.settings.height, fps: p.settings.fps, mode: 'qualidade', quality: 'alta', bitrate: 12, abitrate: 256, from: 0, to: dur, audio: true, hw: false, loudness: p.master.target ?? 0, alpha: false }
 }
 export const RENDER_PRESETS: { id: string; name: string; note: string; s: Partial<RenderSettings>; res?: number }[] = [
   { id: 'social', name: 'Redes sociais', note: 'MP4 H.264 · 1080p · −14 LUFS', res: 1080, s: { format: 'mp4', vcodec: 'h264', quality: 'alta', mode: 'qualidade', loudness: -14, acodec: 'aac' } },

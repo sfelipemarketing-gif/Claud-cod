@@ -46,6 +46,6 @@ function render(key: string, make: () => Project, f = 10): Promise<ImageBitmap |
 }
 export function Thumb({ get }: { get: () => Promise<ImageBitmap | null> }) {
   const r = useRef<HTMLCanvasElement>(null)
-  useEffect(() => { let on = true; const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { io.disconnect(); void get().then((b) => { if (on && b && r.current) r.current.getContext('2d')!.drawImage(b, 0, 0) }) } }); io.observe(r.current!); return () => { on = false; io.disconnect() } }, [])
+  useEffect(() => { let on = true; const io = new IntersectionObserver((e) => { if (e.some((q) => q.isIntersecting)) { io.disconnect(); void get().then((b) => { if (on && b && r.current) r.current.getContext('2d')!.drawImage(b, 0, 0) }) } }); io.observe(r.current!); return () => { on = false; io.disconnect() } }, [])
   return <canvas ref={r} width={W} height={H} />
 }

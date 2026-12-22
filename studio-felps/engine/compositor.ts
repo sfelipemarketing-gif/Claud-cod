@@ -84,7 +84,7 @@ export class Compositor {
       const gl = this.g.gl, m = curveFn(gr.curves.m), ch = [gr.curves.r, gr.curves.g, gr.curves.b].map(curveFn), px = new Float32Array(1024)
       for (let i = 0; i < 256; i++) { ch.forEach((q, j) => (px[i * 4 + j] = clamp(m(q(i / 255)), 0, 1))); px[i * 4 + 3] = 1 }
       t = gl.createTexture()!
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+      gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 256, 1, 0, gl.RGBA, gl.FLOAT, px)
       for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -127,7 +127,7 @@ export class Compositor {
     return a
   }
   private _nl?: WebGLTexture
-  private noLut() { if (!this._nl) { const gl = this.g.gl; this._nl = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, this._nl); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, 1, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR) } return this._nl }
+  private noLut() { if (!this._nl) { const gl = this.g.gl; this._nl = gl.createTexture()!; gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_3D, this._nl); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, 1, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR) } return this._nl }
 
   /** clipe isolado em um quadro transparente, já com cor/efeitos */
   private isolated(c: Clip, f: number, src: Sources, cam: M4 | null, o: RenderOpts): Target | null {
@@ -218,7 +218,7 @@ export class Compositor {
   /** lê RGBA (linha 0 = topo) para o codificador; leitura assíncrona via PBO */
   read(p: Project, f: number, src: Sources, transparent: boolean): () => Promise<Uint8Array> {
     const g = this.g, gl = g.gl, W = this.canvas.width, H = this.canvas.height, a = this.compose(p, f, src, { transparent }), n = W * H * 4
-    if (!this._o || this._o.w !== W || this._o.h !== H) { const t = gl.createTexture()!, fb = gl.createFramebuffer()!; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); this._o = { t, fb, w: W, h: H } }
+    if (!this._o || this._o.w !== W || this._o.h !== H) { const t = gl.createTexture()!, fb = gl.createFramebuffer()!; gl.activeTexture(gl.TEXTURE15); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); this._o = { t, fb, w: W, h: H } }
     g.use('outr', () => S.OUT).tex('tex', a).set({ bg: hex(p.settings.background), keep: transparent }).draw(this._o); g.free(a)
     const b = this._pbo.pop() ?? gl.createBuffer()!
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_READ); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)

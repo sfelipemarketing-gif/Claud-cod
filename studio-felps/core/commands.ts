@@ -8,6 +8,7 @@ import { EFFECTS, FONTS, LOOKS, TRANSITIONS, effectDef, lookGrade, newEffect } f
 import { ASPECTS, aspectOf, clamp, clipEnd, defAnim, defGrade, defShape, defText, dims, getMedia, newClip, projectDuration, uid, type AnimPreset, type Clip, type MediaRef, type Project, type ShapeKind, type Transition } from './model.ts'
 import * as O from './ops.ts'
 import { norm, search } from './search.ts'
+import { soundDesign } from './sound.ts'
 import { CAPTION_STYLES, addCaptions, type Cue } from './subs.ts'
 
 export interface LibSound { id: string; name: string; cat: string; kw: string; kind: 'sfx' | 'trilha'; dur: number; bpm?: number }
@@ -16,6 +17,8 @@ export interface Services {
   library: LibSound[]
   useSound(id: string): Promise<MediaRef>
   matchCut(a: string, ta: number, b: string, from: number, to: number): Promise<{ time: number; score: number }>
+  /** busca e baixa um som de acervo aberto; undefined = nada adequado */
+  openSound?(query: string, max: number): Promise<MediaRef | undefined>
   derive(id: string, op: string, from: number, dur: number): Promise<MediaRef>
   transcribe?(id: string): Promise<Cue[]>
 }
@@ -328,6 +331,18 @@ export const COMMANDS: Command[] = [
       let name = '', n = 0
       for (const f of pts) { const c = await sfx(x, q, f, a.gain ?? -8, w === 'tempos' ? undefined : Math.max(4, end - f)); if (!c) { const s = [...new Set(x.svc.library.map((l) => l.cat))].join(', '); throw new Error(`Nenhum som da biblioteca corresponde a "${q}". Categorias: ${s}`) } name = c.name; n++ }
       return `"${name}" em ${pl(n, 'ponto')}: ${pts.map((f) => sec(x, f) + 's').join(', ')}`
+    },
+  },
+  {
+    name: 'soundDesign', title: 'Sound design', skill: 'sound-design', desc: 'Sonoriza a timeline inteira: identifica cortes (inclusive dentro de um vídeo pronto), transições, textos, logo e viradas de energia; escolhe um som para cada momento, alinha o pico no quadro exato, equilibra com a voz e a música e define a exportação em -14 LUFS. Refazer substitui só os sons criados por este comando.',
+    props: { source: str('"estudio" usa só sons próprios; "openverse" busca primeiro no acervo aberto. Use openverse só se o usuário pedir', ['estudio', 'openverse']), density: str('quantidade e presença', ['discreto', 'equilibrado', 'marcante']) },
+    async run(a, x) {
+      if (!x.p.clips.some((c) => c.enabled && c.type !== 'audio')) throw new NeedInfo('Coloque o vídeo na timeline para eu criar o sound design.')
+      const r = await soundDesign(x, mainClips(x.p), { ...a, track: (f, d) => sfxTrack(x.p, f, d) }); x.p.master.target = -14
+      if (r.failed) x.warn(`${r.failed} Usei os sons próprios do estúdio.`)
+      if (!r.placed.length) return 'Não encontrei momentos que peçam som. A exportação ficou em −14 LUFS'
+      const open = r.placed.filter((q) => q.open).length
+      return `${pl(r.placed.length, 'som', 'sons')} no quadro exato${open ? ` (${open} do Openverse)` : ''}, exportação em −14 LUFS:\n${r.placed.map((q) => `${sec(x, q.cue.f)}s, ${q.cue.why}: ${q.name}, ${String(q.gain).replace('.', ',')} dB`).join('\n')}`
     },
   },
   {

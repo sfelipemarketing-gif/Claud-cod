@@ -175,16 +175,18 @@
  {
   "id": "sound-design",
   "name": "Sound design",
-  "fn": "Biblioteca original de efeitos por categoria, busca por descrição e inserção em impactos, transições, cortes e títulos.",
+  "fn": "Biblioteca original de efeitos por categoria, busca por descrição inserção manual e sound design automático: acha cortes, transições, textos, logo e viradas de energia, alinha o pico no quadro e equilibra com a voz. Busca opcional no Openverse.",
   "code": [
    "server/synth.ts",
    "server/library.ts",
-   "core/search.ts"
+   "core/search.ts",
+   "core/sound.ts",
+   "server/openverse.ts"
   ],
   "deps": [],
-  "kw": "efeito sonoro sfx whoosh impacto riser ambiente foley explosao clique",
-  "use": "Aba Sons, ou \"adicione um impacto cinematográfico profundo aqui\".",
-  "limits": "Sons sintetizados: excelentes para whooshes, impactos e interface; menos realistas em foley e natureza. Importe gravações próprias quando precisar de realismo.",
+  "kw": "sonorizar openverse efeito sonoro sfx whoosh impacto riser ambiente foley explosao clique",
+  "use": "Aba Sons, ou \"adicione um impacto cinematográfico profundo aqui\" ou \"faça o sound design do vídeo\".",
+  "limits": "Sons sintetizados: excelentes para whooshes, impactos e interface; menos realistas em foley e natureza. As viradas são medidas pela energia do áudio, não pelo sentido da fala. Importe gravações próprias quando precisar de realismo.",
   "refs": [
    "Kenney (CC0), Freesound (licença por arquivo) e Sonniss: fontes avaliadas, não incluídas"
   ],
@@ -196,6 +198,11 @@
     "name": "addSfx",
     "title": "Efeitos sonoros",
     "desc": "Insere efeitos da biblioteca original (CC0). where: \"impactos\" (picos de movimento/áudio e entradas de título), \"transicoes\", \"cortes\", \"titulos\" ou \"tempos\" com at em segundos."
+   },
+   {
+    "name": "soundDesign",
+    "title": "Sound design",
+    "desc": "Sonoriza a timeline inteira: identifica cortes (inclusive dentro de um vídeo pronto), transições, textos, logo e viradas de energia; escolhe um som para cada momento, alinha o pico no quadro exato, equilibra com a voz e a música e define a exportação em -14 LUFS. Refazer substitui só os sons criados por este comando."
    }
   ]
  },

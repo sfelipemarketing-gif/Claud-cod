@@ -5,6 +5,7 @@ import * as M from './media.ts'
 import * as P from './projects.ts'
 import * as R from './render.ts'
 import * as L from './library.ts'
+import * as OV from './openverse.ts'
 import { aiStatus, aiTurn, setAi } from './ai.ts'
 import { ffCaps } from './ff.ts'
 import { cancel, events, list } from './jobs.ts'
@@ -71,6 +72,10 @@ on('POST', '/api/matchcut', async ({ req }) => { const b = await json(req); retu
 on('GET', '/api/library', () => L.catalog())
 on('GET', '/api/library/:id.wav', ({ req, res, p }) => sendFile(req, res, L.soundFile(p[0])))
 on('POST', '/api/library/:id/use', async ({ p }) => { const m = await L.useSound(p[0]); return M.publicRef(m) })
+
+on('GET', '/api/openverse', ({ q }) => OV.searchOpen(q.get('q') ?? ''))
+on('POST', '/api/openverse/:id/use', async ({ p }) => M.publicRef(await OV.useOpen(p[0])))
+on('POST', '/api/openverse/pick', async ({ req }) => { const b = await json(req), m = await OV.pickOpen(String(b.q ?? ''), +b.max || 5); return m ? M.publicRef(m) : null })
 
 on('POST', '/api/render', async ({ req, port }) => { const b = await json(req); return R.startRender(b.project, b.settings, port) })
 on('GET', '/api/render/:id/spec', ({ p }) => R.spec(p[0]))

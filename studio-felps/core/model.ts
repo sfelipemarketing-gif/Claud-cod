@@ -137,7 +137,7 @@ export interface Project {
   tracks: Track[] // índice 0 = topo da composição
   clips: Clip[]
   markers: Marker[]
-  master: { gain: number; limiter: boolean }
+  master: { gain: number; limiter: boolean; target?: number } // target: LUFS sugerido na exportação
   presets: Preset[]
 }
 

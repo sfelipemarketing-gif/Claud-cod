@@ -18,6 +18,7 @@ async function render(p: Project, s: Partial<RenderSettings> = {}) {
   for (;;) { const x = J.getJob(j.id)!; if (x.status === 'pronto') return x.result as { path: string; duration: number; video?: string; audio?: string }; if (x.status === 'erro' || x.status === 'cancelado') throw new Error(x.error); await new Promise((r) => setTimeout(r, 30)) }
 }
 beforeAll(async () => {
+  await (await import('vite')).build({ logLevel: 'error' }) // testa o código atual, nunca uma compilação antiga
   fx = fixtures(join(tmpdir(), 'felps-fixtures'))
   M = await import('../server/media.ts'); R = await import('../server/render.ts'); J = await import('../server/jobs.ts')
   const s = await (await import('../server/app.ts')).startServer({ port: 0 }); port = s.port; close = s.close
@@ -56,6 +57,9 @@ describe('render', () => {
     expect(f.length).toBe(at)
     const same: string[] = [], names = [...EFFECTS.map((e) => e.id), ...LOOKS.map((l) => l.id)]
     names.forEach((n, i) => { if (diff(f[0], f[(i + 1) * 2]) < 0.8) same.push(n) })
+    // o primeiro quadro de cada clipe (quando texturas e shaders são criados) precisa ser igual ao segundo
+    const jump = names.map((n, i) => [n, Math.round(diff(f[(i + 1) * 2], f[(i + 1) * 2 + 1]))] as const).filter(([n, d]) => d > 24 && !['shake', 'glitch', 'noise', 'grain'].includes(n))
+    expect(jump).toEqual([])
     TRANSITIONS.forEach((t, i) => { if (diff(f[nT + i * 2], f[nT + i * 2 + 1]) < 0.05) same.push('t:' + t.id) })
     // sombra só aparece ao redor de camadas transparentes; glow/chroma dependem do conteúdo
     expect(same.filter((s) => !['dropshadow', 'chroma'].includes(s))).toEqual([])

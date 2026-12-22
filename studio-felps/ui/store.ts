@@ -35,7 +35,7 @@ interface St {
 export const useS = create<St>(() => ({
   p: null, past: [], future: [], label: '', sel: [], selMedia: [], clip: [], media: {}, library: [], jobs: {}, uploads: [], online: true,
   mode: pref('mode', 'manual'), ws: 'edicao', left: 'midia', tool: 'selecao', ppf: 3, snap: pref('snap', true), loop: false, playing: false, save: 'salvo', busy: null, toasts: [], dialog: null, menu: null,
-  size: pref('size', { left: 320, right: 320, bottom: 340, dock: 460 }), view: { guides: false, safe: false, split: null, mask: false, res: 0, handles: true },
+  size: pref('size', { left: 320, right: 344, bottom: 340, dock: 460 }), view: { guides: false, safe: false, split: null, mask: false, res: 0, handles: true },
 }))
 export const get = useS.getState, set = useS.setState
 export const useP = <T,>(f: (p: Project) => T) => useS((s) => f(s.p!))
@@ -146,6 +146,7 @@ export async function placeSound(id: string, f: number, trackId?: string) {
 }
 export const services = (): Services => ({
   analyze: (id) => api(`media/${id}/analysis`), library: get().library, useSound: async (id) => publicRef(await useLibrary(id)),
+  openSound: async (q, max) => { const m = await api('openverse/pick', { body: { q, max } }); if (m) { onMedia(m); return publicRef(m) } },
   matchCut: (a, ta, b, from, to) => api('matchcut', { body: { a, ta, b, from, to } }),
   derive: async (id, op, from, dur) => { const m = await api(`media/${id}/derive`, { body: { op, from, dur } }); onMedia(m); return publicRef(m) },
   ...(get().status?.whisper ? { transcribe: (id: string) => api(`media/${id}/transcribe`, { body: {} }) } : {}),

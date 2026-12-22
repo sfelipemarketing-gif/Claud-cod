@@ -22,7 +22,7 @@ export function bake(c: Clip, w: number, h: number, fps: number) {
 }
 const run = (name: string, args: object, label: string) => attempt(async () => {
   const s = get(), p = structuredClone(s.p!); set({ busy: label })
-  try { const warn: string[] = [], m = await cmd(name).run(args, { p, svc: services(), sel: s.sel, selMedia: s.selMedia, playhead: Math.floor(frame()), warn: (w) => warn.push(w) }); set({ busy: null }); replace(p, label); toast(m, 'ok'); warn.forEach((w) => toast(w)) } finally { set({ busy: null }) }
+  try { const warn: string[] = [], m = await cmd(name).run(args, { p, svc: services(), sel: s.sel, selMedia: s.selMedia, playhead: Math.floor(frame()), warn: (w) => warn.push(w) }); set({ busy: null }); replace(p, label); toast(m.split('\n')[0].replace(/:$/, ''), 'ok'); warn.forEach((w) => toast(w)) } finally { set({ busy: null }) }
 })
 export const runCmd = run
 export function clipMenu(): MenuItem[] {

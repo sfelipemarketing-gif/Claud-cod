@@ -32,7 +32,7 @@ const N = ({ c, path, label, step = 1, m = 1, unit, min }: { c: Clip; path: stri
 
 export function Inspector() {
   const sel = useS((s) => s.sel), clips = useP((p) => p.clips), w = useS((s) => s.size.right), tab = useTab((s) => s.tab), media = useP((p) => p.media), cs = useMemo(() => clips.filter((c) => sel.includes(c.id)), [clips, sel]), c = cs[0]; useTick(c)
-  const snd = !!c && canMakeSound(c, getMedia({ media } as Project, c.mediaId)), vis = !!c && c.type !== 'audio', tabs: [Tab, string][] = !c ? [] : [['props', 'Propriedades'], ...(vis ? [['anim', 'Animação'], ...(c.type !== 'camera' ? [['cor', 'Cor'], ['fx', 'Efeitos'], ['mask', 'Máscaras']] : [])] as [Tab, string][] : []), ...(snd ? [['audio', 'Áudio']] as [Tab, string][] : [])], t = tabs.some((x) => x[0] === tab) ? tab : 'props'
+  const snd = !!c && canMakeSound(c, getMedia({ media } as Project, c.mediaId)), vis = !!c && c.type !== 'audio', tabs: [Tab, string][] = !c ? [] : [['props', 'Ajustes'], ...(vis ? [['anim', 'Animação'], ...(c.type !== 'camera' ? [['cor', 'Cor'], ['fx', 'Efeitos'], ['mask', 'Máscaras']] : [])] as [Tab, string][] : []), ...(snd ? [['audio', 'Áudio']] as [Tab, string][] : [])], t = tabs.some((x) => x[0] === tab) ? tab : 'props'
   return <aside className="panel" style={{ width: w }} aria-label="Inspetor">
     {c ? <><div className="tabs" role="tablist">{tabs.map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={t === k} className={t === k ? 'on' : ''} onClick={() => useTab.setState({ tab: k })}>{n}</button>)}</div>
       <div className="scroll" key={c.id}>{cs.length > 1 && <p className="note" style={{ paddingTop: 8 }}>{cs.length} clipes selecionados. Os ajustes valem para todos.</p>}

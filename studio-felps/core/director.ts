@@ -104,7 +104,7 @@ export function interpret(raw: string, c: { p: Project; sel: string[]; playhead:
     else out.ask.push('Quais são as etapas do processo? Escreva assim: "explique o processo de instalação: medir o vão; cortar o vidro; instalar". Não invento etapas.')
   }
   const introLogo = T(/(abertura|vinheta|intro\w*)[^.]*\b(logo|logotipo|marca)\b/) || T(/\b(logo|logotipo)\b[^.]*(abertura|vinheta|intro)/)
-  const endLogo = T(/(finaliz|termin|encerr|fech|conclu|no (final|fim)|ao (final|fim))\w*[^.;]*\b(logo|logotipo|marca)\b/)
+  const endLogo = T(/(finaliz|termin|encerr|fech|conclu|no (final|fim)|ao (final|fim))\w*[^.;]*\b(logo|logotipo|marca)\b/) || T(/\b(logo|logotipo|marca)\b[^.;,]{0,30}\b(no|ao) (final|fim)\b/)
   if (introLogo && !neg('logo')) { add('logoIntro', { ...(lit ? { tagline: lit } : {}), ...(secs(body.match(new RegExp(`abertura[^.;]*${SECS}`))) ? { seconds: secs(body.match(new RegExp(`abertura[^.;]*${SECS}`))) } : {}) }, 'Abertura com o logotipo importado'); hit(/abertura|vinheta|intro|logo/) }
   if (endLogo && !neg('logo')) { add('addLogo', { where: 'fim' }, 'Encerrar com o logotipo'); hit(/logo|marca/) }
   if (T(/marca d.?agua/)) { add('addLogo', { where: 'marca' }, "Marca d'água"); hit(/agua/) }
@@ -129,9 +129,10 @@ export function interpret(raw: string, c: { p: Project; sel: string[]; playhead:
     hit(/trilha|musica|soundtrack/)
   }
   if (T(/sincroniz\w+|no ritmo|na batida|nas batidas|no beat/) && T(/batida|ritmo|musica|trilha|beat|compasso/)) { add('syncCutsToBeat', {}, 'Cortes na batida'); hit(/sincroniz|ritmo|batida|beat/) }
-  const sx = clauses.filter((q) => /(efeitos? sonoros?|\bsfx\b|\bso(?:m|ns)\b|sound ?design|sonoplastia|whoosh|riser|\bimpactos?\b|barulho)/.test(q) && !/(trilha|titulo|texto|estilo|visual) .*impacto$/.test(q))
+  const sx = clauses.filter((q) => /(efeitos? sonoros?|\bsfx\b|\bso(?:m|ns)\b|sound ?design|sonoplastia|sonoriz|whoosh|riser|\bimpactos?\b|barulho)/.test(q) && !/(trilha|titulo|texto|estilo|visual) .*impacto$/.test(q))
   if (sx.length && !neg('(som|sons|efeitos? sonoros?)')) {
     for (const q of sx) {
+      if (/sound ?design|sonoplastia|sonoriz/.test(q)) { add('soundDesign', { ...(/openverse|acervo aberto/.test(norm(text)) ? { source: 'openverse' } : {}), ...(/discret|sutil|leve/.test(q) ? { density: 'discreto' } : /marcante|intens|forte/.test(q) ? { density: 'marcante' } : {}) }, 'Sound design'); used.add(clauses.indexOf(q)); continue }
       const w = /impactos?\b/.test(q) && /(nos|em|sobre os|dos|aos?) (momentos de |pontos de )?impactos?/.test(q) ? 'impactos' : /transic/.test(q) ? 'transicoes' : /cortes/.test(q) ? 'cortes' : /titulo|texto|logo/.test(q) ? 'titulos' : /efeitos sonoros|sonoplastia|sound ?design/.test(q) && !/aqui|cursor|\bde \w+/.test(q) ? 'impactos' : 'tempos'
       const kw = q.replace(/\b(adicione|adicionar|coloque|insira|inclua|use|um|uma|uns|o|a|os|as|de|do|da|nos|nas|no|na|com|em|e|aqui|cursor|efeitos?|sonoros?|sons?|som|sfx|transic\w*|cortes?|titulos?|textos?|momentos|cada|todos|todas|sound|design|sonoplastia|barulho)\b/g, ' ').replace(w === 'impactos' ? /\bimpactos?\b/g : /$^/, ' ').replace(/\s+/g, ' ').trim()
       add('addSfx', { where: w, ...(kw ? { query: kw } : {}), ...(w === 'tempos' ? { at: [c.playhead / fps] } : {}) }, 'Efeitos sonoros da biblioteca'); used.add(clauses.indexOf(q))
@@ -163,7 +164,9 @@ export function interpret(raw: string, c: { p: Project; sel: string[]; playhead:
   if (reframe || (A && (needs || mainClips(c.p).length || assemble))) { add('autoReframe', {}, 'Manter o assunto no quadro'); hit(/reenquadr|reframe|assunto|preench/) }
   if (goal && out.steps.some((s) => s.cmd === 'addSfx' && s.args.where === 'impactos') && !out.notes.length) out.notes.push('Os impactos são detectados por picos de movimento e de áudio; ajuste na timeline se preferir outro ponto.')
 
-  const ORDER = ['setFormat', 'assemble', 'removeSilence', 'splitScenes', 'split', 'removeClips', 'duplicateClips', 'derive', 'setSpeed', 'matchCut', 'quickOpening', 'addLogo', 'fitDuration', 'autoReframe', 'explainProcess', 'addMusic', 'syncCutsToBeat', 'addTransitions', 'applyLook', 'grade', 'addTitle', 'animateClip', 'logoIntro', 'removeEffects', 'addEffect', 'addSfx', 'captions', 'duckMusic', 'setVolume', 'addMarker']
+  const ORDER = ['setFormat', 'assemble', 'removeSilence', 'splitScenes', 'split', 'removeClips', 'duplicateClips', 'derive', 'setSpeed', 'matchCut', 'quickOpening', 'addLogo', 'fitDuration', 'autoReframe', 'explainProcess', 'addMusic', 'syncCutsToBeat', 'addTransitions', 'applyLook', 'grade', 'addTitle', 'animateClip', 'logoIntro', 'removeEffects', 'addEffect', 'addSfx', 'captions', 'soundDesign', 'duckMusic', 'setVolume', 'addMarker']
+  // sonorizar um vídeo que já está montado não é pedido de montagem
+  if (out.steps.some((q) => q.cmd === 'soundDesign') && mainClips(c.p).length) out.steps = out.steps.filter((q) => q.cmd !== 'assemble')
   out.steps.sort((a, b) => ORDER.indexOf(a.cmd) - ORDER.indexOf(b.cmd))
   // encerramento com logo é colocado depois dos ajustes de duração quando a trilha ainda não existe
   const FILL = /^(por favor|obrigad\w*|quero|gostaria|preciso|com esse material|meu|minha|o video|a edicao|ok|certo|e|§|para (o )?instagram|para (o )?youtube|para (as )?redes sociais|com (este|esse|o) material|usando .*(imagens|material|arquivos|videos)( que enviei)?)$/

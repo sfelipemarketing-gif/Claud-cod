@@ -5,8 +5,9 @@ import { clipEnd, getMedia, type MediaKind, type Preset, type Project, type Shap
 import * as O from '../core/ops.ts'
 import { produce } from 'immer'
 import { search } from '../core/search.ts'
-import { Btn, Empty, Icon, Section, Select, bytes, clock, menuAt } from './kit.tsx'
-import { addToProject, attempt, edit, fail, frame, get, importFiles, placeSound, selected, set, toast, useP, useS, type Media } from './store.ts'
+import { Btn, Empty, Icon, Section, Select, bytes, clock, menuAt, menuUnder, Seg } from './kit.tsx'
+import { addToProject, attempt, edit, fail, frame, get, importFiles, onMedia, placeSound, selected, set, toast, useP, useS, type Media } from './store.ts'
+import { api } from './api.ts'
 import { drag, makeItem, type Item } from './dnd.ts'
 import { Thumb, fxThumb, textThumb, transThumb } from './thumbs.tsx'
 import { usePrev } from './monitor.tsx'
@@ -122,11 +123,30 @@ function Transitions() {
 
 // ---------- sons ----------
 let audio: HTMLAudioElement | null = null
+interface OpenSound { id: string; title: string; creator: string; license: string; url: string; duration: number; source: string }
+/** busca no Openverse: nada é baixado até o usuário clicar em ouvir ou inserir */
+function OpenSounds() {
+  const [q, setQ] = useState(''), [l, setL] = useState<OpenSound[] | null>(null), [err, setErr] = useState(''), [busy, setBusy] = useState(''), [on, setOn] = useState('')
+  useEffect(() => () => { audio?.pause() }, [])
+  const go = async () => { if (!q.trim()) return; setBusy('q'); setErr(''); try { setL(await api('openverse?q=' + encodeURIComponent(q))) } catch (e) { setErr((e as Error).message); setL(null) } setBusy('') }
+  const take = async (s: OpenSound) => { setBusy(s.id); try { const m: Media = await api(`openverse/${s.id}/use`, { method: 'POST' }); onMedia(m); return m } finally { setBusy('') } }
+  const play = (s: OpenSound) => attempt(async () => { audio?.pause(); if (on === s.id) { setOn(''); return } const m = await take(s); audio = new Audio(`/api/media/${m.id}/file`); audio.onended = () => setOn(''); await audio.play(); setOn(s.id) })
+  const put = (s: OpenSound) => attempt(async () => { const m = await take(s); addToProject([m]); edit('Inserir som', (p) => { const c = O.placeMedia(p, m.id, Math.floor(frame()), undefined, { tag: 'sfx' }); if (c) c.audio.gain = -8 }) })
+  return <><form onSubmit={(e) => { e.preventDefault(); void go() }} style={{ display: 'flex', gap: 6, paddingRight: 12 }}><div style={{ flex: 1 }}><Search v={q} on={setQ} ph="Em inglês, ex.: soft wood tap" /></div><button type="submit" className="btn solid" disabled={!q.trim() || busy === 'q'}>Buscar</button></form>
+    <div className="scroll"><div className="lst" style={{ paddingTop: 8 }}>{err && <p className="note warn">{err}</p>}{l?.map((s) => <div key={s.id} className="snd" style={{ cursor: 'default' }}><Btn icon={on === s.id ? 'pause' : 'play'} tip={'Baixar e ouvir ' + s.title} disabled={busy === s.id} onClick={() => void play(s)} /><span className="n"><b title={s.title}>{s.title}</b><small>{s.license} · {s.creator} · {s.duration.toFixed(1).replace('.', ',')} s</small></span><Btn icon="plus" tip="Baixar e inserir no cursor" disabled={busy === s.id} onClick={() => void put(s)} /></div>)}{l && !l.length && <p className="note">Nenhum áudio com licença livre para esta busca. Tente palavras mais simples, em inglês.</p>}
+      <p className="note">Acervo aberto Openverse. Aparecem só áudios CC0, domínio público e CC BY. Um arquivo só é baixado quando você ouve ou insere, e a origem fica registrada nos créditos do projeto.</p></div></div></>
+}
 function Sounds() {
+  const [src, setSrc] = useState('estudio'), [ov, setOv] = useState(false)
+  const run = (density: string) => void runCmd('soundDesign', { density, source: ov ? 'openverse' : 'estudio' }, 'Sound design')
+  return <div style={{ display: 'contents' }}><div className="ph"><h3>Sons</h3><Btn icon="sound" kind="solid" tip="Analisa a timeline e posiciona um som em cada momento que pede" onClick={(e) => menuUnder(e.currentTarget, [{ label: 'Discreto', run: () => run('discreto') }, { label: 'Equilibrado', run: () => run('equilibrado') }, { label: 'Marcante', run: () => run('marcante') }, { label: '', sep: true }, { label: 'Buscar primeiro no Openverse', on: ov, run: () => setOv(!ov) }])}>Sonorizar</Btn></div>
+    <div style={{ padding: '0 12px 8px' }}><Seg label="Origem dos sons" v={src} opts={[{ v: 'estudio', n: 'Estúdio' }, { v: 'openverse', n: 'Openverse' }]} on={setSrc} /></div>{src === 'estudio' ? <OwnSounds /> : <OpenSounds />}</div>
+}
+function OwnSounds() {
   const lib = useS((s) => s.library), [q, setQ] = useState(''), [cat, setCat] = useState(''), [on, setOn] = useState(''), cats = useMemo(() => [...new Set(lib.map((l) => l.cat))], [lib]); useEffect(() => () => { audio?.pause() }, [])
   const list = search(lib.filter((l) => !cat || l.cat === cat), q, (l) => `${l.name} ${l.cat} ${l.kw}`)
   const play = (id: string) => { audio?.pause(); if (on === id) { setOn(''); return } audio = new Audio(`/api/library/${id}.wav`); audio.onended = () => setOn(''); audio.play().then(() => setOn(id)).catch(fail) }
-  return <div style={{ display: 'contents' }}><div className="ph"><h3>Sons</h3></div><Search v={q} on={setQ} ph="Ex.: impacto cinematográfico profundo" />
+  return <div style={{ display: 'contents' }}><Search v={q} on={setQ} ph="Ex.: impacto cinematográfico profundo" />
     <div style={{ padding: '6px 12px 4px' }}><select aria-label="Categoria" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">Todas as categorias</option>{cats.map((c) => <option key={c}>{c}</option>)}</select></div>
     <div className="scroll"><div className="lst">{list.map((l) => <div key={l.id} className="snd" {...drag({ sound: l.id, dur: l.dur })} onDoubleClick={() => void attempt(() => placeSound(l.id, Math.floor(frame())))}><Btn icon={on === l.id ? 'pause' : 'play'} tip={on === l.id ? 'Parar' : 'Ouvir ' + l.name} on={on === l.id} onClick={() => play(l.id)} /><span className="n"><b>{l.name}</b><small>{l.cat} · {l.dur < 10 ? l.dur.toFixed(1) + ' s' : clock(l.dur)}{l.bpm ? ` · ${l.bpm} BPM` : ''}</small></span><Btn icon="plus" tip="Inserir no cursor" onClick={() => void attempt(() => placeSound(l.id, Math.floor(frame())))} /></div>)}</div>{!list.length && <Empty icon="search">Nenhum som encontrado. Tente uma sensação ou um material: “grave”, “metal”, “vento”.</Empty>}
       <p className="note">Biblioteca original do Estúdio Felps, sintetizada por código. Licença CC0: uso livre, inclusive comercial. Gravações próprias entram pela aba Mídia.</p></div></div>
