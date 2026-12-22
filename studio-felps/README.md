@@ -38,6 +38,8 @@ npm run sonorizar -- video.mp4 video-sonorizado.mp4
 
 Opções: `--openverse` (busca primeiro no acervo aberto), `--discreto`, `--marcante`, `--musica trilha.wav`.
 
+No Claude Code, a skill `sound-effects` (em `.claude/skills`) faz o mesmo com sons gravados reais e gera um relatório para ouvir e trocar cada som. Precisa de Python 3.10+; ela cria o próprio ambiente na primeira vez.
+
 O Openverse permite poucas buscas por dia sem chave (10 no teste feito em 22/12/2026). As buscas repetidas vêm do seu disco. Para mais, [registre um aplicativo gratuito](https://api.openverse.org/v1/#tag/auth) e defina `OPENVERSE_CLIENT_ID` e `OPENVERSE_CLIENT_SECRET` antes de abrir o estúdio.
 
 ## Outros comandos
