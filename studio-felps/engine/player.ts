@@ -11,7 +11,7 @@ class VideoPool implements Sources {
   constructor(gl: GL, redraw: () => void) { this.gl = gl; this.redraw = redraw }
   ensure(c: Clip, m: MediaRef): V | null {
     const ready = (m as MediaRef & { ready?: { proxy?: string } }).ready
-    if (ready && !ready.proxy) return null
+    if (ready && !ready.proxy) return null // proxy ainda em geração
     let v = this.map.get(c.id)
     const src = mediaUrl(m.id)
     if (v && v.src !== src) { this.drop(c.id); v = undefined }
@@ -59,7 +59,7 @@ export class Player {
   onFrame: (f: number) => void = () => {}; onState: (playing: boolean) => void = () => {}; onError: (m: string) => void = () => {}
   drawMs = 0; dropped = 0
   private raf = 0; private dirty = false; private t0 = 0; private f0 = 0; private until = 0; private timer = 0; private seq = 0; private wall = 0
-  constructor(canvas: HTMLCanvasElement) { this.comp = new Compositor(canvas, () => this.redraw()); this.pool = new VideoPool(this.comp.g, () => this.redraw()) }
+  constructor(canvas: HTMLCanvasElement) { this.comp = new Compositor(canvas, () => this.redraw()); this.pool = new VideoPool(this.comp.g, () => this.redraw()); document.fonts.addEventListener('loadingdone', this.redraw) }
   setProject(p: Project) {
     const old = this.project
     this.project = p
@@ -100,6 +100,7 @@ export class Player {
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(this.tick)
   }
   pause() { if (!this.playing) return; this.playing = false; this.seq++; clearInterval(this.timer); this.mixer?.stop(); this.mixer = undefined; this.pool.pauseAll(); this.frame = Math.floor(this.frame); this.onFrame(this.frame); this.onState(false); this.redraw() }
+  dispose() { document.fonts.removeEventListener('loadingdone', this.redraw); for (const k of [...this.pool.map.keys()]) this.pool.drop(k); void this.ctx?.close(); this.comp.g.gl.getExtension('WEBGL_lose_context')?.loseContext() }
   toggle() { this.playing ? this.pause() : void this.play() }
 
   private get clock() { return this.ctx!.state === 'running' ? this.ctx!.currentTime : (performance.now() - this.wall) / 1000 }

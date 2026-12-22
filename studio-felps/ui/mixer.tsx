@@ -1,0 +1,21 @@
+import { useEffect, useRef, useState } from 'react'
+import { isAudioTrack } from '../core/model.ts'
+import * as O from '../core/ops.ts'
+import { Btn, Num, Slide } from './kit.tsx'
+import { edit, player, useP, useS } from './store.ts'
+import { AudioFxProps } from './inspector.tsx'
+
+const buf = new Float32Array(1024)
+function Meter({ get }: { get: () => AnalyserNode[] }) {
+  const r = useRef<HTMLCanvasElement>(null)
+  useEffect(() => { let a = 0, pk = 0; const g = r.current!.getContext('2d')!, t = () => { let m = 0; for (const n of get()) { const b = buf.subarray(0, n.fftSize); n.getFloatTimeDomainData(b); for (const v of b) m = Math.max(m, Math.abs(v)) } pk = Math.max(m, pk * 0.93); const v = pk > 0.001 ? Math.max(0, 1 + (20 * Math.log10(pk)) / 60) : 0, H = 100; g.clearRect(0, 0, 10, H); g.fillStyle = pk > 0.98 ? '#ff6b6b' : pk > 0.5 ? '#ffc857' : '#5bbf8a'; g.fillRect(0, H - v * H, 10, v * H); a = requestAnimationFrame(t) }; a = requestAnimationFrame(t); return () => cancelAnimationFrame(a) }, [])
+  return <canvas ref={r} width={10} height={100} aria-hidden="true" />
+}
+export function MixerDock() {
+  const p = useS((s) => s.p)!, w = useS((s) => s.size.dock), tr = p.tracks.filter((t) => isAudioTrack(t) || t.kind === 'video'), [on, setOn] = useState<string | null>(null), t = p.tracks.find((x) => x.id === on), master = useP((q) => q.master)
+  const set = (id: string, l: string, fn: (q: (typeof tr)[0]) => void) => edit(l, (d) => fn(O.track(d, id)!), id + l)
+  return <section className="dock" style={{ width: w }} aria-label="Mixer"><div className="ph" style={{ height: 36, display: 'flex', alignItems: 'center', padding: '0 12px' }}><h3>{t ? `Mixer: ${t.name}` : 'Mixer'}</h3>{t && <Btn icon="x" tip="Fechar processamento" onClick={() => setOn(null)} />}</div>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex' }}><div className="mix">{tr.map((x) => <div key={x.id} className={'st' + (on === x.id ? ' on' : '')} onClick={() => setOn(on === x.id ? null : x.id)} title="Clique para EQ, compressor e efeitos da trilha"><b>{x.name}</b><div className="fdr" onClick={(e) => e.stopPropagation()}><input type="range" aria-label={'Volume de ' + x.name} min={-60} max={12} step={0.5} value={x.gain} onChange={(e) => set(x.id, 'Volume da trilha', (q) => { q.gain = +e.target.value })} onDoubleClick={() => set(x.id, 'Volume da trilha', (q) => { q.gain = 0 })} /><Meter get={() => { const m = player.cur?.mixer?.meters.get(x.id); return m ? [m] : [] }} /></div><span onClick={(e) => e.stopPropagation()}><Num label={'Volume de ' + x.name} v={x.gain} min={-60} max={12} step={0.5} on={(v) => set(x.id, 'Volume da trilha', (q) => { q.gain = v })} w={62} unit="dB" /></span><span onClick={(e) => e.stopPropagation()} style={{ display: 'flex' }}><Btn icon={x.muted ? 'mute' : 'vol'} tip="Silenciar" on={x.muted} onClick={() => set(x.id, 'Silenciar trilha', (q) => { q.muted = !q.muted })} /><Btn tip="Ouvir só esta" on={x.solo} onClick={() => set(x.id, 'Solo', (q) => { q.solo = !q.solo })}>S</Btn></span></div>)}
+      <div className="st" style={{ cursor: 'default', background: 'var(--b3)' }}><b>Geral</b><div className="fdr"><input type="range" aria-label="Volume geral" min={-60} max={12} step={0.5} value={master.gain} onChange={(e) => { const v = +e.target.value; edit('Volume geral', (d) => { d.master.gain = v }, 'mg') }} /><Meter get={() => { const m = player.cur?.mixer?.masterMeter; return m ? [m[0]] : [] }} /><Meter get={() => { const m = player.cur?.mixer?.masterMeter; return m ? [m[1]] : [] }} /></div><Num label="Volume geral" v={master.gain} min={-60} max={12} step={0.5} on={(v) => edit('Volume geral', (d) => { d.master.gain = v }, 'mg')} w={62} unit="dB" /><Btn on={master.limiter} tip="Limitador na saída" onClick={() => edit('Limitador geral', (d) => { d.master.limiter = !d.master.limiter })}>Limite</Btn></div></div>
+      {t && <div className="scroll" style={{ borderLeft: '1px solid var(--b0)', maxWidth: 320, minWidth: 250 }}><div style={{ padding: '8px 12px' }}><Slide label="Panorama" v={t.pan} on={(v) => set(t.id, 'Panorama', (q) => { q.pan = v })} min={-1} max={1} d={0} zero={0} /></div><AudioFxProps x={t.fx} on={(l, fn) => set(t.id, l, (q) => fn(q.fx))} /></div>}</div></section>
+}

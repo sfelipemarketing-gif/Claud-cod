@@ -26,4 +26,4 @@ Comandos do Diretor que usam esta skill, chamados pelo interpretador offline e p
 
 - FFmpeg (LGPL/GPL)
 
-Consultadas durante a pesquisa. Nenhum código delas foi copiado.
+Consultadas ou comparadas durante a pesquisa. Nenhum código delas foi copiado.

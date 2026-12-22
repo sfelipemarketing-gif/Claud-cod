@@ -27,7 +27,6 @@ Comandos do Diretor que usam esta skill, chamados pelo interpretador offline e p
 
 ## Referências avaliadas
 
-- bbc/audiowaveform (GPL, só referência)
 - librosa (ISC)
 
-Consultadas durante a pesquisa. Nenhum código delas foi copiado.
+Consultadas ou comparadas durante a pesquisa. Nenhum código delas foi copiado.

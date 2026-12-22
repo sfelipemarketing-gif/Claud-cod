@@ -5,6 +5,9 @@ import { ease, isPerUnit, unitState, value } from '../core/anim.ts'
 export interface Raster { canvas: HTMLCanvasElement; w: number; h: number; key: string; /** área útil sem margens, em px do quadro */ box: { w: number; h: number } }
 const mk = () => document.createElement('canvas')
 const meas = mk().getContext('2d')!
+/** muda quando uma fonte termina de carregar, para refazer textos desenhados com a fonte reserva */
+let fontRev = 0
+document.fonts.addEventListener('loadingdone', () => { fontRev++ })
 const fontOf = (s: TextStyle, px: number) => `${s.italic ? 'italic ' : ''}${s.weight} ${px}px "${s.font}", "Inter Variable", sans-serif`
 
 export function counterText(c: Clip, lf: number) {
@@ -38,7 +41,7 @@ export function drawText(c: Clip, lf: number, W: number, H: number, k: number, t
   const per = [c.animIn, c.animOut].filter((a) => isPerUnit(c, a)), unit = per[0]?.unit as 'char' | 'word' | 'line' | undefined
   const moving = (isPerUnit(c, c.animIn) && lf < c.animIn!.dur) || (isPerUnit(c, c.animOut) && lf > c.dur - c.animOut!.dur)
   const active = s.highlight && s.words ? s.words.findIndex((w) => lf >= w.s && lf < w.e) : -1
-  const key = JSON.stringify([s, text, size, tr, k, W, H, active, unit, moving ? [lf, c.animIn, c.animOut, c.dur] : 0, document.fonts.status])
+  const key = JSON.stringify([s, text, size, tr, k, W, H, active, unit, moving ? [lf, c.animIn, c.animOut, c.dur] : 0, fontRev])
   if (old?.key === key) return old
   const L = layoutText(s, text, size, tr, s.width * W), min = Math.min(W, H)
   const pad = (s.boxOn ? s.boxPad : 0), mg = Math.ceil(s.strokeW + s.shadow * 1.6 + size * 0.28 + (per.length ? min * 0.22 : 0)) + pad

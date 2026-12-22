@@ -216,7 +216,6 @@
   "use": "Área Áudio e inspetor → Áudio, ou \"abaixe a música durante a fala\".",
   "limits": "Redução de ruído é espectral (afftdn), sem separação de voz por IA. Detecção de fala é heurística.",
   "refs": [
-   "bbc/audiowaveform (GPL, só referência)",
    "librosa (ISC)"
   ],
   "origin": "Estúdio Felps (código próprio deste repositório)",
@@ -329,7 +328,7 @@
   "use": "Aba Transições, ou \"crie uma transição cinematográfica entre essas duas cenas\".",
   "limits": "Sem sobra de material no clipe anterior, o último quadro é congelado durante a transição.",
   "refs": [
-   "gl-transitions (MIT, só referência)"
+   "Nenhuma dependência externa: shaders escritos para o projeto"
   ],
   "origin": "Estúdio Felps (código próprio deste repositório)",
   "repo": "studio-felps/",

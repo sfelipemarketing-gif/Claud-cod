@@ -166,6 +166,13 @@ export class Compositor {
     const g = this.g, bg = hex(p.settings.background)
     let acc = g.clear(g.get(this.W, this.H), o.transparent ? [0, 0, 0, 0] : [...bg, 1])
     const cam = this.camera(f), size = Math.min(p.settings.width, p.settings.height)
+    const mc = o.showMask ? p.clips.find((c) => c.id === o.showMask) : undefined
+    if (mc) {
+      // visão da máscara: branco = visível, preto = recortado
+      const { t, s } = transformAt(mc, f - mc.start, size, p.settings.fps), L = mc.type === 'adjustment' ? { tex: this.white(), w: p.settings.width, h: p.settings.height } : this.layer(mc, f, src, s, t); g.free(acc); acc = g.clear(g.get(this.W, this.H), [0, 0, 0, 1])
+      if (L) this.drawLayer(mc, { ...L, tex: this.white() }, { ...t, opacity: 1 }, s, mc.type === 'adjustment' ? null : cam, acc, f - mc.start, 1, true)
+      return acc
+    }
     for (const { c, prev, tp } of Compositor.active(p, f)) {
       if (c.type === 'adjustment') {
         if (o.bypass) continue
@@ -227,12 +234,13 @@ export class Compositor {
   private gc(p: Project) { if (this.ras.size > 60) { const ids = new Set(p.clips.map((c) => c.id)); for (const [k, v] of this.ras) if (!ids.has(k) || this.ras.size > 200) { this.g.del(v.tex); this.ras.delete(k) } } }
 
   /** cantos do clipe em px do quadro, para seleção e alças no monitor */
-  quad(p: Project, c: Clip, f: number): { pts: [number, number][]; center: [number, number] } | null {
+  quad(p: Project, c: Clip, f: number): { pts: [number, number][]; center: [number, number]; /** área de textura completa (espaço das máscaras) */ layer: [number, number][] } | null {
     this.p = p
     const { width: W, height: H, fps } = p.settings, { t } = transformAt({ ...c, animIn: undefined, animOut: undefined, animLoop: undefined }, f - c.start, Math.min(W, H), fps), m = getMedia(p, c.mediaId), r = this.ras.get(c.id)?.r
     let w = W, h = H
     if (r) { w = r.box.w; h = r.box.h } else if (m) { const q = c.fit === 'none' ? 1 : c.fit === 'cover' ? Math.max(W / m.width, H / m.height) : Math.min(W / m.width, H / m.height); w = m.width * q; h = m.height * q } else if (c.type !== 'adjustment') return null
     const M = this.matrix(c, t, this.camera(f)), a = (x: number, y: number) => proj(M, x - t.anchorX, y - t.anchorY, W, H), x0 = -w / 2 + t.cropL * w, x1 = w / 2 - t.cropR * w, y0 = -h / 2 + t.cropT * h, y1 = h / 2 - t.cropB * h
-    return { pts: [a(x0, y0), a(x1, y0), a(x1, y1), a(x0, y1)], center: proj(M, 0, 0, W, H) }
+    const lw = (r?.w ?? w) / 2, lh = (r?.h ?? h) / 2
+    return { pts: [a(x0, y0), a(x1, y0), a(x1, y1), a(x0, y1)], center: proj(M, 0, 0, W, H), layer: [a(-lw, -lh), a(lw, -lh), a(lw, lh), a(-lw, lh)] }
   }
 }

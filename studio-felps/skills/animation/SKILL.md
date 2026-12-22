@@ -29,4 +29,4 @@ Comandos do Diretor que usam esta skill, chamados pelo interpretador offline e p
 - Theatre.js (Apache-2.0)
 - anime.js (MIT)
 
-Consultadas durante a pesquisa. Nenhum código delas foi copiado.
+Consultadas ou comparadas durante a pesquisa. Nenhum código delas foi copiado.

@@ -25,6 +25,6 @@ Comandos do Diretor que usam esta skill, chamados pelo interpretador offline e p
 
 ## Referências avaliadas
 
-- gl-transitions (MIT, só referência)
+- Nenhuma dependência externa: shaders escritos para o projeto
 
-Consultadas durante a pesquisa. Nenhum código delas foi copiado.
+Consultadas ou comparadas durante a pesquisa. Nenhum código delas foi copiado.

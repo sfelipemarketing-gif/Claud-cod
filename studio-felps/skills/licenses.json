@@ -1,0 +1,191 @@
+[
+ {
+  "name": "@anthropic-ai/sdk",
+  "version": "1.24.0",
+  "license": "Apache-2.0",
+  "use": "uso",
+  "url": "github:anthropics/anthropic-sdk-typescript"
+ },
+ {
+  "name": "@fontsource-variable/geist",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource-variable/geist-mono",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource-variable/inter",
+  "version": "5.3.2",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource-variable/montserrat",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource-variable/playfair-display",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource-variable/space-grotesk",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource/anton",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource/archivo-black",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource/bebas-neue",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource/dm-serif-display",
+  "version": "5.3.1",
+  "license": "OFL-1.1",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "@fontsource/permanent-marker",
+  "version": "5.3.1",
+  "license": "Apache-2.0",
+  "use": "uso",
+  "url": "https://github.com/fontsource/font-files"
+ },
+ {
+  "name": "immer",
+  "version": "11.2.16",
+  "license": "MIT",
+  "use": "uso",
+  "url": "https://github.com/immerjs/immer"
+ },
+ {
+  "name": "lottie-web",
+  "version": "5.13.0",
+  "license": "MIT",
+  "use": "uso",
+  "url": "https://github.com/airbnb/lottie-web"
+ },
+ {
+  "name": "playwright-core",
+  "version": "1.66.1",
+  "license": "Apache-2.0",
+  "use": "uso",
+  "url": "https://github.com/microsoft/playwright"
+ },
+ {
+  "name": "react",
+  "version": "19.3.1",
+  "license": "MIT",
+  "use": "uso",
+  "url": "https://github.com/react/react"
+ },
+ {
+  "name": "react-dom",
+  "version": "19.3.1",
+  "license": "MIT",
+  "use": "uso",
+  "url": "https://github.com/react/react"
+ },
+ {
+  "name": "three",
+  "version": "0.188.0",
+  "license": "MIT",
+  "use": "uso",
+  "url": "https://github.com/mrdoob/three.js"
+ },
+ {
+  "name": "zustand",
+  "version": "5.1.1",
+  "license": "MIT",
+  "use": "uso",
+  "url": "https://github.com/pmndrs/zustand"
+ },
+ {
+  "name": "@types/node",
+  "version": "26.6.12",
+  "license": "MIT",
+  "use": "desenvolvimento",
+  "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+ },
+ {
+  "name": "@types/react",
+  "version": "19.3.4",
+  "license": "MIT",
+  "use": "desenvolvimento",
+  "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+ },
+ {
+  "name": "@types/react-dom",
+  "version": "19.3.0",
+  "license": "MIT",
+  "use": "desenvolvimento",
+  "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+ },
+ {
+  "name": "@types/three",
+  "version": "0.188.0",
+  "license": "MIT",
+  "use": "desenvolvimento",
+  "url": "https://github.com/DefinitelyTyped/DefinitelyTyped"
+ },
+ {
+  "name": "@vitejs/plugin-react",
+  "version": "6.3.1",
+  "license": "MIT",
+  "use": "desenvolvimento",
+  "url": "https://github.com/vitejs/vite-plugin-react"
+ },
+ {
+  "name": "typescript",
+  "version": "7.1.2",
+  "license": "Apache-2.0",
+  "use": "desenvolvimento",
+  "url": "https://github.com/microsoft/TypeScript"
+ },
+ {
+  "name": "vite",
+  "version": "8.4.5",
+  "license": "MIT",
+  "use": "desenvolvimento",
+  "url": "https://github.com/vitejs/vite"
+ },
+ {
+  "name": "vitest",
+  "version": "5.1.2",
+  "license": "MIT",
+  "use": "desenvolvimento",
+  "url": "https://github.com/vitest-dev/vitest"
+ }
+]
