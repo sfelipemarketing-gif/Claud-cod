@@ -12,7 +12,8 @@
 - Um render por vez. Sem placa de vídeo, 6 segundos em 1080×1920 levaram cerca de 90 segundos no ambiente de teste.
 
 ## Não testado
-- Claude com chave real, Openverse real, transcrição e codificação por placa de vídeo: sem acesso no ambiente de desenvolvimento.
+- Escolha automática de sons no Openverse real (busca e download avulsos funcionaram; o limite diário sem chave acabou) e uso com chave do Openverse.
+- Claude com chave real, transcrição e codificação por placa de vídeo: sem acesso no ambiente de desenvolvimento.
 - Windows e macOS: os testes rodaram em Linux.
 - Arquivos muito grandes (vários GB).
 

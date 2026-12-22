@@ -21,7 +21,7 @@ beforeAll(async () => {
     hits.push(q.url!); const o = `http://127.0.0.1:${(srv.address() as any).port}`, item = (n: number, title: string, license: string, url: string, duration = 400) => ({ id: U(n), title, license, license_version: '4.0', creator: 'Ana', url: o + url, duration, source: 'freesound', foreign_landing_url: 'https://freesound.org/x', attribution: `"${title}" by Ana, CC BY 4.0`, tags: [] })
     const all = [item(1, 'Soft wood tap ding', 'cc0', '/a.wav'), item(2, 'Soft wood tap', 'by-nc', '/a.wav'), item(3, 'Soft wood tap close', 'by', '/r'), item(4, 'Tap falso', 'cc0', '/html')]
     if (mode === '429') { r.writeHead(429); return r.end() }
-    if (q.url!.startsWith('/v1/audio/?')) { r.writeHead(200, { 'content-type': 'application/json' }); return r.end(JSON.stringify({ results: /wood/.test(q.url!) ? all : [] })) }
+    if (q.url!.startsWith('/v1/audio/?')) { r.writeHead(200, { 'content-type': 'application/json' }); return r.end(JSON.stringify({ results: mode === 'floresta' ? [item(5, 'calm forest April NL Kampina.wav', 'by', '/a.wav')] : /wood/.test(q.url!) ? all : [] })) }
     if (q.url!.startsWith('/v1/audio/')) { const a = all.find((x) => q.url!.includes(x.id)); r.writeHead(a ? 200 : 404); return r.end(JSON.stringify(a)) }
     if (q.url === '/r') { r.writeHead(302, { location: '/a.wav' }); return r.end() }
     if (q.url === '/html') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<script>') }
@@ -62,6 +62,9 @@ describe('sound design', () => {
   })
 })
 describe('Openverse', () => {
+  it('som sem relação com o pedido não é aceito, mesmo quando a busca o devolve', async () => {
+    mode = 'floresta'; const m = await OV.pickOpen('wood tap', 2); mode = 'ok'; expect(m).toBeUndefined(); rmSync(join(data, 'biblioteca', 'openverse-buscas.json'))
+  })
   it('ignora licença não comercial e clichê, segue redirecionamento e grava origem e crédito', async () => {
     const l = await OV.searchOpen('soft wood tap'); expect(l.map((s) => s.id)).toEqual([U(1), U(3), U(4)])
     const m = (await OV.pickOpen('soft wood tap', 2))!; expect(m.id).toBe('ov_' + U(3)); expect(m.license).toMatchObject({ license: 'CC BY 4.0', url: 'https://freesound.org/x' }); expect(m.license!.attribution).toContain('Ana')
@@ -74,8 +77,9 @@ describe('Openverse', () => {
   })
   it('só consulta quando pedido; usa som próprio quando não acha; limite atingido vira aviso', async () => {
     hits = []; await ask(await start(), 'Faça o sound design'); expect(hits).toEqual([])
+    await OV.searchOpen('soft wood tap'); expect(hits, 'busca repetida vem do disco').toEqual([])
     const r = await ask(await start(), 'Faça o sound design buscando no Openverse'); expect(r.plan.steps).toMatchObject([{ cmd: 'soundDesign', args: { source: 'openverse' } }]); expect(r.results.every((s) => s.ok)).toBe(true); expect(r.project.clips.some((c) => c.mediaId?.startsWith('ov_'))).toBe(true); expect(r.project.clips.some((c) => c.mediaId?.startsWith('lib_sd'))).toBe(true)
     expect(getMedia(r.project, 'ov_' + U(3))!.license!.attribution).toContain('Ana')
-    mode = '429'; const z = await ask(await start(), 'Faça o sound design com o Openverse'); mode = 'ok'; expect(JSON.stringify(z)).toContain('limite de buscas'); expect(z.project.clips.some((c) => c.name.startsWith(SD))).toBe(true)
+    mode = '429'; rmSync(join(data, 'biblioteca', 'openverse-buscas.json')); const z = await ask(await start(), 'Faça o sound design com o Openverse'); mode = 'ok'; expect(JSON.stringify(z)).toContain('limite de buscas'); expect(z.project.clips.some((c) => c.name.startsWith(SD))).toBe(true)
   })
 })

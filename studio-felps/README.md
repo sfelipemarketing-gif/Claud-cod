@@ -38,6 +38,8 @@ npm run sonorizar -- video.mp4 video-sonorizado.mp4
 
 Opções: `--openverse` (busca primeiro no acervo aberto), `--discreto`, `--marcante`, `--musica trilha.wav`.
 
+O Openverse permite poucas buscas por dia sem chave (10 no teste feito em 22/12/2026). As buscas repetidas vêm do seu disco. Para mais, [registre um aplicativo gratuito](https://api.openverse.org/v1/#tag/auth) e defina `OPENVERSE_CLIENT_ID` e `OPENVERSE_CLIENT_SECRET` antes de abrir o estúdio.
+
 ## Outros comandos
 
 | Comando | Para quê |

@@ -22,6 +22,8 @@ Nenhum código de terceiros foi copiado. As decisões consideram licença, manut
 |---|---|
 | [Earshot](https://github.com/Leonxlnx/earshot) (MIT segundo o GitHub) | Efeitos sonoros em código. **Não instalado**: o acesso ao repositório não foi autorizado na sessão de desenvolvimento. O estúdio usa sintetizador próprio (`server/synth.ts`) |
 | [Sound Effects, de Barty-Bart/motion-graphics](https://github.com/Barty-Bart/motion-graphics) | Candidata mais próxima ao nome pedido. **Não instalada nem lida**, pelo mesmo motivo. A função está em `core/sound.ts`, escrita do zero |
-| [Openverse](https://openverse.org) | Integrado em `server/openverse.ts`. Testado com servidor simulado, porque o endereço estava bloqueado na rede de desenvolvimento |
+| [Openverse](https://openverse.org) | Integrado em `server/openverse.ts`. Busca e download testados com o serviço real em 22/12/2026 (um som CC0); a escolha automática, com servidor simulado, porque o limite diário sem chave se esgotou |
+
+As três ferramentas são as indicadas na legenda do [Reel de @gustagoat.ai](https://www.instagram.com/reel/DfaE74_DfWr/): criar em código o som que não existe, colocar cada som no quadro do momento e buscar em acervo aberto. Só a legenda foi lida; o vídeo não foi assistido.
 
 FFmpeg: ver [aspectos legais](https://www.ffmpeg.org/legal.html).

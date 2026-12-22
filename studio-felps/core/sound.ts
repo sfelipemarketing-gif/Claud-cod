@@ -16,13 +16,13 @@ const PRIO: CueKind[] = ['logo', 'virada-queda', 'virada-alta', 'transicao', 'di
 const LEVEL: Record<CueKind, number> = { logo: 2, 'virada-alta': -2, 'virada-queda': 1, transicao: -5, texto: -7, digitacao: -11, corte: -10 }
 /** opções da biblioteca própria (alternadas para não repetir) e busca em inglês para acervos abertos */
 const PICK: Record<CueKind, { lib: string[]; q: string[]; max: number }> = {
-  logo: { lib: ['sd-assinatura'], q: ['soft cinematic hit reverb', 'low piano hit reverb'], max: 7 },
-  'virada-alta': { lib: ['sd-folego'], q: ['reverse cymbal swell soft', 'reverse piano swell'], max: 6 },
-  'virada-queda': { lib: ['sd-vazio'], q: ['sub bass drop deep', 'low rumble hit'], max: 6 },
-  transicao: { lib: ['sd-ar', 'sd-ar-grave', 'movimento-tecido'], q: ['cloth movement', 'air pass by soft', 'fabric swish'], max: 2.5 },
-  texto: { lib: ['sd-toque', 'sd-madeira', 'foley-papel'], q: ['soft wood tap', 'paper slide', 'finger tap table'], max: 1.5 },
+  logo: { lib: ['sd-assinatura'], q: ['cinematic hit', 'piano hit'], max: 7 },
+  'virada-alta': { lib: ['sd-folego'], q: ['reverse cymbal', 'reverse piano'], max: 6 },
+  'virada-queda': { lib: ['sd-vazio'], q: ['sub drop', 'low rumble'], max: 6 },
+  transicao: { lib: ['sd-ar', 'sd-ar-grave', 'movimento-tecido'], q: ['cloth movement', 'fabric rustle'], max: 2.5 },
+  texto: { lib: ['sd-toque', 'sd-madeira', 'foley-papel'], q: ['wood tap', 'paper slide'], max: 1.5 },
   digitacao: { lib: ['ui-teclado'], q: ['keyboard typing'], max: 12 },
-  corte: { lib: ['sd-toque-grave', 'movimento-tecido', 'mecanico-obturador'], q: ['muffled thud soft', 'cloth rustle short', 'camera shutter'], max: 1.5 },
+  corte: { lib: ['sd-toque-grave', 'movimento-tecido', 'mecanico-obturador'], q: ['muffled thud', 'camera shutter'], max: 1.5 },
 }
 const db = (v: number) => 20 * Math.log10(Math.max(1e-6, v))
 
