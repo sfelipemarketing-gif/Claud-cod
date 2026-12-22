@@ -1,0 +1,474 @@
+[
+ {
+  "id": "video-editing",
+  "name": "Edição de vídeo",
+  "fn": "Montagem, corte, trim, ripple, velocidade, separação de cenas, remoção de pausas, sincronia com batida e ajuste de duração.",
+  "code": [
+   "core/ops.ts",
+   "core/commands.ts",
+   "core/analysis.ts",
+   "core/otio.ts"
+  ],
+  "deps": [
+   "FFmpeg do sistema (LGPL/GPL conforme a compilação; não é distribuído)"
+  ],
+  "kw": "montar cortar dividir cena duracao velocidade sequencia ritmo batida reverso estabilizar",
+  "use": "Pela timeline ou pelo Assistente: \"Crie um Reels de 30 segundos com cortes rápidos\".",
+  "limits": "Sem rampa de velocidade dentro de um clipe e sem sequências aninhadas. Cenas são detectadas por corte seco, não por fusões.",
+  "refs": [
+   "kajisho5/ffmpeg-skill (MIT)",
+   "Breakthrough/PySceneDetect (BSD-3)",
+   "WyattBlue/auto-editor (Unlicense)",
+   "AcademySoftwareFoundation/OpenTimelineIO (Apache-2.0)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "assemble",
+    "title": "Montar a sequência",
+    "desc": "Coloca mídias em sequência na trilha principal, na ordem informada (padrão: ordem de importação; logotipos ficam de fora). Não faz nada se já houver montagem, exceto com replace."
+   },
+   {
+    "name": "splitScenes",
+    "title": "Separar cenas",
+    "desc": "Detecta cortes de cena dentro dos clipes e divide nesses pontos."
+   },
+   {
+    "name": "fitDuration",
+    "title": "Ajustar à duração",
+    "desc": "Encurta a montagem principal para a duração pedida, mantendo a ordem e escolhendo os trechos com mais movimento; em falas, corta nas pausas. Não inventa material: se faltar, avisa."
+   },
+   {
+    "name": "syncCutsToBeat",
+    "title": "Sincronizar cortes com a batida",
+    "desc": "Move cada corte da montagem para a batida mais próxima da música, respeitando o material disponível em cada clipe."
+   },
+   {
+    "name": "setSpeed",
+    "title": "Velocidade",
+    "desc": "Muda a velocidade dos clipes (0.5 = câmera lenta 2×)."
+   },
+   {
+    "name": "derive",
+    "title": "Reverso / estabilização",
+    "desc": "Gera uma nova mídia derivada (o original é preservado) e troca o clipe: \"reverso\" ou \"estabilizar\"."
+   },
+   {
+    "name": "placeMedia",
+    "title": "Inserir mídia",
+    "desc": "Insere uma mídia importada na timeline. in e seconds selecionam o trecho."
+   },
+   {
+    "name": "split",
+    "title": "Dividir",
+    "desc": "Divide clipes em um instante (padrão: cursor)."
+   },
+   {
+    "name": "trimClip",
+    "title": "Ajustar clipe",
+    "desc": "Define início na timeline, ponto de entrada e/ou duração de um clipe, em segundos."
+   },
+   {
+    "name": "moveClips",
+    "title": "Mover",
+    "desc": "Desloca clipes no tempo e, opcionalmente, para outra trilha."
+   },
+   {
+    "name": "removeClips",
+    "title": "Remover clipes",
+    "desc": "Remove clipes da timeline (a mídia original é preservada). what remove por categoria."
+   },
+   {
+    "name": "duplicateClips",
+    "title": "Duplicar",
+    "desc": "Duplica clipes."
+   },
+   {
+    "name": "addMarker",
+    "title": "Marcador",
+    "desc": "Adiciona marcador na timeline."
+   }
+  ]
+ },
+ {
+  "id": "motion-design",
+  "name": "Motion design",
+  "fn": "Títulos, logotipos, formas, gráficos de dados e cartelas explicativas em camadas.",
+  "code": [
+   "engine/vector.ts",
+   "core/commands.ts"
+  ],
+  "deps": [
+   "lottie-web, versão light sem expressões (MIT)",
+   "three.js para GLB (MIT)",
+   "Fontes @fontsource (OFL-1.1; Permanent Marker é Apache-2.0)"
+  ],
+  "kw": "titulo texto logo grafico forma explicar processo cartela abertura vinheta",
+  "use": "Aba Texto e Elementos, ou \"crie um motion explicando o processo de X: etapa; etapa; etapa\".",
+  "limits": "Lottie com expressões JavaScript não é interpretado, por segurança.",
+  "refs": [
+   "LottieFiles/motion-design-skill (MIT)",
+   "iart-ai/motion-skills (MIT)",
+   "charlie947/motion-graphics-skills (MIT)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "addTitle",
+    "title": "Título animado",
+    "desc": "Cria texto animado e editável. Use somente textos fornecidos pelo usuário. at em segundos (padrão: cursor)."
+   },
+   {
+    "name": "addLogo",
+    "title": "Logotipo",
+    "desc": "Posiciona o logotipo importado. where: \"fim\" (cartela final), \"marca\" (marca d'água discreta por toda a edição) ou \"aqui\" (no cursor/at)."
+   },
+   {
+    "name": "explainProcess",
+    "title": "Motion design explicativo",
+    "desc": "Cria um motion gráfico com título e uma cartela por etapa (número, texto e barra de progresso). As etapas devem vir do usuário."
+   },
+   {
+    "name": "addShape",
+    "title": "Forma ou gráfico",
+    "desc": "Cria forma vetorial animável ou gráfico (bar, linechart, pie) com dados do usuário. Coordenadas em px a partir do centro do quadro."
+   }
+  ]
+ },
+ {
+  "id": "animation",
+  "name": "Animação",
+  "fn": "Keyframes, curvas, easing, motion blur e animações predefinidas de entrada, saída e contínuas.",
+  "code": [
+   "core/anim.ts",
+   "ui/keyframes.tsx"
+  ],
+  "deps": [],
+  "kw": "animar keyframe easing curva entrada saida bounce elastic fade typewriter",
+  "use": "Inspetor → Animação, ou \"anime este texto com máquina de escrever\".",
+  "limits": "Interpolação por propriedade; sem trajetórias espaciais em Bézier no monitor.",
+  "refs": [
+   "dylantarre/animation-principles (MIT)",
+   "Theatre.js (Apache-2.0)",
+   "anime.js (MIT)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "animateClip",
+    "title": "Animar elemento",
+    "desc": "Define animação de entrada, saída e/ou contínua de clipes. \"nenhuma\" remove."
+   },
+   {
+    "name": "setKeyframes",
+    "title": "Keyframes",
+    "desc": "Cria keyframes em uma propriedade animável (t.x, t.y, t.scale, t.rot, t.opacity, t.blur, audio.gain, text.size, shape.w, shape.progress, grade.exposure, fx.<id>.<param>, mask.<id>.x…). t em segundos desde o início do clipe."
+   }
+  ]
+ },
+ {
+  "id": "sound-design",
+  "name": "Sound design",
+  "fn": "Biblioteca original de efeitos por categoria, busca por descrição e inserção em impactos, transições, cortes e títulos.",
+  "code": [
+   "server/synth.ts",
+   "server/library.ts",
+   "core/search.ts"
+  ],
+  "deps": [],
+  "kw": "efeito sonoro sfx whoosh impacto riser ambiente foley explosao clique",
+  "use": "Aba Sons, ou \"adicione um impacto cinematográfico profundo aqui\".",
+  "limits": "Sons sintetizados: excelentes para whooshes, impactos e interface; menos realistas em foley e natureza. Importe gravações próprias quando precisar de realismo.",
+  "refs": [
+   "Kenney (CC0), Freesound (licença por arquivo) e Sonniss: fontes avaliadas, não incluídas"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "addSfx",
+    "title": "Efeitos sonoros",
+    "desc": "Insere efeitos da biblioteca original (CC0). where: \"impactos\" (picos de movimento/áudio e entradas de título), \"transicoes\", \"cortes\", \"titulos\" ou \"tempos\" com at em segundos."
+   }
+  ]
+ },
+ {
+  "id": "audio-processing",
+  "name": "Processamento de áudio",
+  "fn": "Mixagem multipista, EQ, compressor, limitador, reverb, delay, redução de ruído, volume, ducking e loudness.",
+  "code": [
+   "engine/audio.ts",
+   "server/media.ts",
+   "server/render.ts"
+  ],
+  "deps": [
+   "Web Audio do navegador",
+   "FFmpeg do sistema (LGPL/GPL conforme a compilação; não é distribuído)"
+  ],
+  "kw": "volume musica trilha equalizador compressor reverb ruido fala mixagem silencio",
+  "use": "Área Áudio e inspetor → Áudio, ou \"abaixe a música durante a fala\".",
+  "limits": "Redução de ruído é espectral (afftdn), sem separação de voz por IA. Detecção de fala é heurística.",
+  "refs": [
+   "bbc/audiowaveform (GPL, só referência)",
+   "librosa (ISC)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "addMusic",
+    "title": "Adicionar trilha",
+    "desc": "Coloca música sob toda a edição. Usa mediaId, senão uma música importada pelo usuário, senão a biblioteca original (CC0). crescendo cria automação de volume crescente. A trilha abaixa sozinha durante falas."
+   },
+   {
+    "name": "duckMusic",
+    "title": "Abaixar música na fala",
+    "desc": "Cria automação que reduz a trilha durante falas detectadas nos clipes principais."
+   },
+   {
+    "name": "removeSilence",
+    "title": "Cortar silêncios",
+    "desc": "Remove pausas dos clipes com fala, fechando os espaços."
+   },
+   {
+    "name": "setVolume",
+    "title": "Volume",
+    "desc": "Ajusta volume em dB. target: musica, voz, efeitos, selecionados ou geral."
+   }
+  ]
+ },
+ {
+  "id": "visual-effects",
+  "name": "Efeitos visuais",
+  "fn": "36 efeitos em GPU: cinematográficos, imagem, texturas e composição, com parâmetros animáveis e presets.",
+  "code": [
+   "engine/shaders.ts",
+   "core/effects.ts"
+  ],
+  "deps": [
+   "WebGL2"
+  ],
+  "kw": "efeito grao glitch bloom brilho desfoque fumaca poeira chroma vinheta flare",
+  "use": "Aba Efeitos (passe o mouse para pré-visualizar), ou \"aplique grão de filme\".",
+  "limits": "Profundidade de campo é simulada por região; não há mapa de profundidade por IA.",
+  "refs": [
+   "mrdoob/three.js (MIT)",
+   "pixijs (MIT)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "addEffect",
+    "title": "Efeito visual",
+    "desc": "Aplica efeito aos clipes ou a toda a edição (camada de ajuste). params aceita as chaves do efeito."
+   },
+   {
+    "name": "removeEffects",
+    "title": "Remover efeitos",
+    "desc": "Remove efeitos (um tipo ou todos) dos clipes."
+   }
+  ]
+ },
+ {
+  "id": "color-grading",
+  "name": "Color grading",
+  "fn": "Correção primária, curvas, rodas, LUT .cube, correção seletiva, vinheta e looks, sempre não destrutivos.",
+  "code": [
+   "engine/shaders.ts",
+   "core/curves.ts",
+   "core/lut.ts"
+  ],
+  "deps": [
+   "WebGL2 em ponto flutuante de 16 bits"
+  ],
+  "kw": "cor look grading lut contraste saturacao temperatura documental dramatico vintage",
+  "use": "Área Cor, ou \"edite com estética documental\".",
+  "limits": "Espaço de trabalho Rec.709; HDR é convertido para SDR na importação. Sem ACES.",
+  "refs": [
+   "Nenhuma skill de cor com licença clara foi encontrada"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "applyLook",
+    "title": "Color grading",
+    "desc": "Aplica um look de cor não destrutivo a cada clipe de imagem."
+   },
+   {
+    "name": "grade",
+    "title": "Ajuste de cor",
+    "desc": "Ajusta controles de cor dos clipes. Valores de -1 a 1 (exposure em stops de -3 a 3, hue em graus). Omitidos ficam como estão."
+   }
+  ]
+ },
+ {
+  "id": "transitions",
+  "name": "Transições",
+  "fn": "14 transições em GPU com duração, intensidade e direção, além de match cut assistido.",
+  "code": [
+   "engine/shaders.ts",
+   "core/ops.ts",
+   "core/analysis.ts"
+  ],
+  "deps": [
+   "WebGL2"
+  ],
+  "kw": "transicao dissolver fade whip pan wipe match cut fusao",
+  "use": "Aba Transições, ou \"crie uma transição cinematográfica entre essas duas cenas\".",
+  "limits": "Sem sobra de material no clipe anterior, o último quadro é congelado durante a transição.",
+  "refs": [
+   "gl-transitions (MIT, só referência)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "addTransitions",
+    "title": "Aplicar transições",
+    "desc": "Aplica uma transição entre clipes vizinhos. where: \"todas\", \"selecionados\" (entre os clipes selecionados/ids) ou \"cenas\" (só onde muda a mídia)."
+   },
+   {
+    "name": "matchCut",
+    "title": "Match cut assistido",
+    "desc": "Procura, no segundo clipe, o quadro mais parecido com o final do primeiro e ajusta a entrada para um corte por semelhança."
+   }
+  ]
+ },
+ {
+  "id": "subtitles",
+  "name": "Legendas",
+  "fn": "Importação e exportação SRT/VTT, estilos, palavra em destaque e transcrição local opcional.",
+  "code": [
+   "core/subs.ts",
+   "server/whisper.ts"
+  ],
+  "deps": [
+   "faster-whisper (MIT), opcional e instalado pelo usuário"
+  ],
+  "kw": "legenda subtitle srt transcrever fala",
+  "use": "Aba Texto → Legendas, ou \"adicione legendas em destaque\".",
+  "limits": "A transcrição exige instalação à parte e não foi testada neste ambiente, sem acesso aos modelos.",
+  "refs": [
+   "SYSTRAN/faster-whisper (MIT)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "captions",
+    "title": "Legendas",
+    "desc": "Cria legendas editáveis. Informe cues com o texto real, ou deixe vazio para transcrever a fala (exige faster-whisper instalado)."
+   }
+  ]
+ },
+ {
+  "id": "compositing",
+  "name": "Composição",
+  "fn": "Camadas, máscaras, modos de mesclagem, chroma key, câmera 2.5D, rastreamento e reenquadramento no assunto.",
+  "code": [
+   "engine/compositor.ts",
+   "core/analysis.ts"
+  ],
+  "deps": [
+   "WebGL2"
+  ],
+  "kw": "mascara camada mesclar chroma rastrear reenquadrar vertical assunto camera",
+  "use": "Inspetor → Máscaras, ou \"transforme em vertical mantendo o assunto\".",
+  "limits": "O assunto é detectado por movimento, contraste e tom de pele, não por reconhecimento de pessoas. Confira o resultado.",
+  "refs": [
+   "opencv/opencv (Apache-2.0)",
+   "google-ai-edge/mediapipe (Apache-2.0)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "autoReframe",
+    "title": "Reenquadrar no assunto",
+    "desc": "Preenche o quadro (cover) e cria keyframes de posição que seguem o assunto detectado (movimento, contraste, pele). Ideal após mudar de horizontal para vertical."
+   },
+   {
+    "name": "setClip",
+    "title": "Editar propriedades",
+    "desc": "Altera propriedades de um clipe. set: mapa caminho→valor. Ex.: {\"t.x\":120,\"t.scale\":1.2,\"text.content\":\"Novo\",\"text.color\":\"#ffcc00\",\"text.font\":\"Anton\",\"blend\":\"screen\",\"fit\":\"cover\",\"enabled\":false,\"audio.fadeOut\":15}. Tempos aqui em frames."
+   }
+  ]
+ },
+ {
+  "id": "rendering",
+  "name": "Renderização",
+  "fn": "Exportação real em H.264, H.265, ProRes, VP9, GIF, PNG, WAV, AAC e MP3, com fila, progresso, previsão e validação do arquivo.",
+  "code": [
+   "server/render.ts",
+   "engine/render-page.ts",
+   "core/render.ts"
+  ],
+  "deps": [
+   "FFmpeg do sistema (LGPL/GPL conforme a compilação; não é distribuído)",
+   "playwright-core (Apache-2.0)",
+   "Chrome, Edge ou Chromium instalado"
+  ],
+  "kw": "exportar renderizar mp4 mov 4k formato resolucao fps",
+  "use": "Área Exportar, ou npm run render -- projeto.felps saida.mp4.",
+  "limits": "Um render por vez. A velocidade depende da GPU.",
+  "refs": [
+   "FFmpeg (LGPL/GPL)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "setFormat",
+    "title": "Definir formato",
+    "desc": "Muda proporção, resolução (lado menor em px) e fps do projeto. Posições e tempos são convertidos. Use autoReframe depois, para manter o assunto em quadro."
+   }
+  ]
+ },
+ {
+  "id": "cinematic-production",
+  "name": "Produção cinematográfica",
+  "fn": "Combinações prontas: abertura com logotipo, abertura de cortes rápidos, look, trilha crescente e encerramento.",
+  "code": [
+   "core/director.ts",
+   "core/commands.ts"
+  ],
+  "deps": [],
+  "kw": "cinematografico abertura trailer logotipo pegada",
+  "use": "\"Faça uma abertura cinematográfica com este logotipo\".",
+  "limits": "Só usa o material e os textos fornecidos; não gera imagens.",
+  "refs": [
+   "digitalsamba/claude-code-video-toolkit (MIT)"
+  ],
+  "origin": "Estúdio Felps (código próprio deste repositório)",
+  "repo": "studio-felps/",
+  "license": "Código do projeto",
+  "commands": [
+   {
+    "name": "quickOpening",
+    "title": "Abertura com cortes rápidos",
+    "desc": "Insere no início uma sequência de planos muito curtos, escolhidos entre os momentos de maior movimento do próprio material (sem som original)."
+   },
+   {
+    "name": "logoIntro",
+    "title": "Abertura com logotipo",
+    "desc": "Cria no início uma abertura cinematográfica em camadas editáveis: fundo em gradiente, luz, logotipo revelado e impacto sonoro."
+   }
+  ]
+ }
+]

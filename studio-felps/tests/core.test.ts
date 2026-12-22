@@ -102,3 +102,11 @@ describe('formatos', () => {
   it('OTIO', () => { const p = base(); O.placeMedia(p, 'v', 30, T(p)); const t = toOtio(p).tracks.children.find((x) => x.name === 'Vídeo 1')!; expect(t.children).toHaveLength(2) })
   it('clipEnd', () => expect(clipEnd(newClip('text', { start: 3, dur: 4 }))).toBe(7))
 })
+
+describe('skills', () => {
+  it('todo comando pertence a uma skill documentada', async () => {
+    const { COMMANDS } = await import('../core/commands.ts'), cat = (await import('../skills/catalog.json')).default
+    for (const c of COMMANDS) expect(cat.find((s) => s.id === c.skill)?.commands.some((k) => k.name === c.name && k.desc === c.desc), c.name).toBe(true)
+    expect(cat.length).toBe(12)
+  })
+})
