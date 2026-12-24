@@ -60,3 +60,7 @@ it('Windows: arquivo travado por instantes não perde a gravação; nomes reserv
   n = 0; expect(() => moveSync('a', 'b', () => { n++; throw Object.assign(new Error('x'), { code: 'ENOENT' }) })).toThrow(); expect(n).toBe(1)
   expect(safeName('con.mp4')).toBe('con-.mp4'); expect(safeName('Contato.mp4')).toBe('Contato.mp4'); expect(safeName('fim...')).toBe('fim')
 })
+
+it('a compilação não herda configuração de PostCSS da pasta de cima (no Windows a busca do Vite sobe até o outro projeto)', async () => {
+  const { resolveConfig } = await import('vite'), c = await resolveConfig({ root: join(import.meta.dirname, '..'), logLevel: 'silent' }, 'build'); expect(c.css.postcss).toEqual({ plugins: [] })
+})
