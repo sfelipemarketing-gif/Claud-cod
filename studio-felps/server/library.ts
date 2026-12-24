@@ -1,6 +1,6 @@
-import { copyFileSync, existsSync, writeFileSync, renameSync } from 'node:fs'
+import { copyFileSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DIR, HttpError } from './store.ts'
+import { DIR, HttpError, moveSync } from './store.ts'
 import { LICENSE, SOUNDS, renderSound } from './synth.ts'
 import { ingest, mdir, meta, type Meta } from './media.ts'
 import { enqueue } from './jobs.ts'
@@ -10,7 +10,7 @@ export const catalog = () => SOUNDS.map(({ make: _m, ...s }) => ({ ...s, ready: 
 function ensure(id: string) {
   const d = SOUNDS.find((s) => s.id === id)
   if (!d) throw new HttpError(404, 'Som não encontrado')
-  if (!existsSync(f(id))) { writeFileSync(f(id) + '.part', renderSound(d)); renameSync(f(id) + '.part', f(id)) }
+  if (!existsSync(f(id))) { writeFileSync(f(id) + '.part', renderSound(d)); moveSync(f(id) + '.part', f(id)) }
   return { d, file: f(id) }
 }
 export const soundFile = (id: string) => ensure(id).file

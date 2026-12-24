@@ -1,7 +1,7 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { loadProject, uid, type Project } from '../core/model.ts'
-import { DIR, HttpError, readJson, safeId, writeJson } from './store.ts'
+import { DIR, HttpError, readJson, safeId, writeJson, moveSync } from './store.ts'
 
 const dir = (id: string) => join(DIR.projects, safeId(id)), file = (id: string) => join(dir(id), 'projeto.felps')
 const KEEP = 40, AUTO_EVERY = 5 * 60_000
@@ -40,7 +40,7 @@ export function readVersion(id: string, f: string): Project {
   return loadProject(readJson(join(dir(id), 'versoes', f)))
 }
 export function duplicateProject(id: string) { const p = readProject(id), n = { ...p, id: uid('p'), name: p.name + ' (cópia)', createdAt: new Date().toISOString() }; saveProject(n); return n }
-export function trashProject(id: string) { if (!existsSync(dir(id))) throw new HttpError(404, 'Projeto não encontrado'); renameSync(dir(id), join(DIR.trash, `projeto_${id}_${Date.now()}`)) }
+export function trashProject(id: string) { if (!existsSync(dir(id))) throw new HttpError(404, 'Projeto não encontrado'); moveSync(dir(id), join(DIR.trash, `projeto_${id}_${Date.now()}`)) }
 /** Backup completo: projeto + originais das mídias usadas, em uma pasta autocontida. */
 export async function packageProject(id: string, resolveMedia: (id: string) => { path: string; name: string } | undefined) {
   const p = readProject(id), out = join(DIR.exports, `Backup ${p.name.replace(/[\\/:*?"<>|]/g, '-')} ${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}`)

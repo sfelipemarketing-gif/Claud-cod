@@ -6,6 +6,8 @@ Editor de vídeo, motion design, áudio e cor que roda no seu computador, com um
 
 ## Instalar
 
+**No Windows:** extraia o ZIP e dê dois cliques em **Abrir Estudio Felps.bat**. Ele confere o que falta, pergunta antes de instalar, prepara o estúdio na primeira vez e abre o navegador. Em qualquer sistema, também dá para fazer à mão:
+
 1. **Node.js 22.18 ou mais novo**: https://nodejs.org
 2. **FFmpeg** no sistema: Windows `winget install Gyan.FFmpeg`, macOS `brew install ffmpeg`, Ubuntu `sudo apt install ffmpeg`
 3. **Chrome, Edge ou Chromium** (usado para editar e para exportar)

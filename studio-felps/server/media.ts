@@ -1,5 +1,5 @@
 /** Mídia: importação validada, conformação de áudio, proxies, miniaturas e análise. Os originais nunca são modificados. */
-import { createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readSync, closeSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, createWriteStream, existsSync, mkdirSync, openSync, readSync, closeSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, isAbsolute, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -8,7 +8,7 @@ import { AF, AH, AW, Tracker, VideoAnalyzer, analyzeAudio, similarity, type Audi
 import { parseCube } from '../core/lut.ts'
 import { SAFE_IN, collect, colorIn, ff, ffCaps, inMatrix, probe, run, type Probe } from './ff.ts'
 import { emit, enqueue } from './jobs.ts'
-import { DIR, HttpError, readJson, safeId, safeName, writeJson } from './store.ts'
+import { DIR, HttpError, readJson, safeId, safeName, writeJson, moveSync } from './store.ts'
 
 export interface Meta extends MediaRef { file: string; external?: boolean; probe?: Probe; ready: { proxy?: string; audio?: boolean; strip?: number; peaks?: boolean }; importedAt: string }
 
@@ -67,7 +67,7 @@ export async function ingest(file: string, name: string, o: { external?: boolean
   const v = await validate(file, name), id = o.id ?? uid('m'), d = mdir(id)
   mkdirSync(d, { recursive: true })
   let stored = file
-  if (!o.external) { stored = 'original' + extname(name).toLowerCase(); renameSync(file, join(d, stored)) }
+  if (!o.external) { stored = 'original' + extname(name).toLowerCase(); moveSync(file, join(d, stored)) }
   const m: Meta = { id, name: safeName(basename(name)), duration: 0, width: 0, height: 0, fps: 0, hasAudio: false, ...v, file: stored, external: o.external, license: o.license, tags: o.tags, folder: o.folder, ready: {}, importedAt: new Date().toISOString() }
   save(m)
   prepare(m)
@@ -109,7 +109,7 @@ export function prepare(m: Meta) {
       const vf = [...colorIn(m.probe!), `scale='if(gte(iw,ih),min(960,iw),-2)':'if(gte(iw,ih),-2,min(960,ih))':out_color_matrix=bt709${inMatrix(m.probe!)}`, 'scale=trunc(iw/2)*2:trunc(ih/2)*2', `format=${m.hasAlpha ? 'yuva420p' : 'yuv420p'}`]
       const enc = vp8 ? ['-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '4M', '-g', '12', '-auto-alt-ref', '0'] : [...h264Fast(), '-g', '12', '-movflags', '+faststart']
       await run([...SAFE_IN, '-i', src, '-an', '-sn', '-dn', '-map', '0:v:0', '-vf', vf.join(','), '-fps_mode', 'cfr', '-r', String(Math.min(60, m.fps || 30)), ...enc, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-f', vp8 ? 'webm' : 'mp4', join(d, out + '.part')], { duration: m.duration, onProgress: (q) => rep(share + q * (1 - share) * 0.9, 'Gerando proxy'), signal })
-      renameSync(join(d, out + '.part'), join(d, out))
+      moveSync(join(d, out + '.part'), join(d, out))
       await run([...SAFE_IN, '-i', join(d, out), '-frames:v', '1', '-vf', `fps=${N / m.duration},scale=-2:54,tile=${N}x1`, '-update', '1', join(d, 'strip.jpg')], { signal })
       const n = meta(m.id); n.ready.proxy = out; n.ready.strip = N; save(n); emit({ type: 'media', media: publicRef(n) })
     }
@@ -145,7 +145,7 @@ async function conform(m: Meta, onProgress: (p: number) => void, signal: AbortSi
     })
     p.on('error', no); p.on('close', (code) => (signal.aborted ? no(new Error('Cancelado')) : code ? no(new Error(err || 'Falha ao extrair áudio')) : ws.end(() => ok())))
   })
-  renameSync(out + '.part', out); writeFileSync(join(d, 'peaks.bin'), Buffer.from(pk))
+  moveSync(out + '.part', out); writeFileSync(join(d, 'peaks.bin'), Buffer.from(pk))
 }
 
 const deriving = new Map<string, Promise<string>>()
@@ -162,7 +162,7 @@ export async function pcmFile(id: string, speed = 1, denoise = 0): Promise<strin
     for (let s = speed; Math.abs(s - 1) > 1e-6; ) { const q = Math.min(2, Math.max(0.5, s)); af.push(`atempo=${q.toFixed(6)}`); s /= q }
     deriving.set(k, enqueue('audio', `Tratando áudio de ${meta(id).name}`, async (rep, signal) => {
       await run(['-f', 's16le', '-ar', '48000', '-ac', '2', '-i', base, '-af', af.join(','), '-f', 's16le', '-ar', '48000', '-ac', '2', out + '.part'], { signal, duration: meta(id).duration / speed, onProgress: rep })
-      renameSync(out + '.part', out); return out
+      moveSync(out + '.part', out); return out
     }, id).promise.finally(() => deriving.delete(k)))
   }
   return deriving.get(k)!
@@ -276,7 +276,7 @@ export async function frameJpeg(id: string, t: number, w = 480) {
   return collect([...SAFE_IN, ...(m.kind === 'video' ? ['-ss', String(Math.max(0, t))] : []), '-i', m.kind === 'video' ? join(mdir(id), meta(id).ready.proxy!) : filePath(m), '-frames:v', '1', '-vf', `scale=${w}:-2`, '-f', 'image2', '-c:v', 'mjpeg', 'pipe:1'])
 }
 export function setMeta(id: string, q: { name?: string; license?: MediaRef['license']; tags?: string[] }) { const m = meta(id); if (q.name) m.name = safeName(q.name); if (q.license) m.license = q.license; if (q.tags) m.tags = q.tags; save(m); return publicRef(m) }
-export function trashMedia(id: string) { meta(id); renameSync(mdir(id), join(DIR.trash, `midia_${id}_${Date.now()}`)) }
+export function trashMedia(id: string) { meta(id); moveSync(mdir(id), join(DIR.trash, `midia_${id}_${Date.now()}`)) }
 
 /** Transcrição opcional: usa faster-whisper (MIT) se estiver instalado no Python do usuário. */
 export { transcribe, whisperAvailable } from './whisper.ts'

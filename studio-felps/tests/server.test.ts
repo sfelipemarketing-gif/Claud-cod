@@ -53,3 +53,10 @@ describe('projetos', () => {
   })
   it('exportar vazio ou inválido dá erro claro', async () => { const p = newProject('v'), r = await raw('POST', '/api/render', {}, JSON.stringify({ project: p, settings: { from: 0, to: 0, fps: 30, width: 100, height: 100, name: 'x', format: 'mp4' } })); expect(r.s).toBe(400); expect(r.t).toContain('vazia') })
 })
+
+it('Windows: arquivo travado por instantes não perde a gravação; nomes reservados são ajustados', async () => {
+  const { moveSync, safeName } = await import('../server/store.ts'); let n = 0
+  moveSync('a', 'b', () => { if (++n < 3) throw Object.assign(new Error('x'), { code: 'EPERM' }) }); expect(n).toBe(3)
+  n = 0; expect(() => moveSync('a', 'b', () => { n++; throw Object.assign(new Error('x'), { code: 'ENOENT' }) })).toThrow(); expect(n).toBe(1)
+  expect(safeName('con.mp4')).toBe('con-.mp4'); expect(safeName('Contato.mp4')).toBe('Contato.mp4'); expect(safeName('fim...')).toBe('fim')
+})
