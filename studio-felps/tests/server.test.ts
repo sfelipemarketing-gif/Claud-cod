@@ -64,3 +64,19 @@ it('Windows: arquivo travado por instantes não perde a gravação; nomes reserv
 it('a compilação não herda configuração de PostCSS da pasta de cima (no Windows a busca do Vite sobe até o outro projeto)', async () => {
   const { resolveConfig } = await import('vite'), c = await resolveConfig({ root: join(import.meta.dirname, '..'), logLevel: 'silent' }, 'build'); expect(c.css.postcss).toEqual({ plugins: [] })
 })
+
+it('editar: monta por texto, ajusta o mesmo projeto e recusa comando inválido ou saída sobre o original', async () => {
+  const { spawnSync } = await import('node:child_process'), { mkdtempSync, writeFileSync, readFileSync: rd } = await import('node:fs'), { tmpdir } = await import('node:os')
+  const d = mkdtempSync(join(tmpdir(), 'editar-')), app = join(import.meta.dirname, '..'), v = join(d, 'a.mp4'), st = join(d, 'p.json')
+  spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=3', v]); const orig = rd(v)
+  const run = (...a: string[]) => { const r = spawnSync(process.execPath, ['server/editar.ts', ...a], { cwd: app, encoding: 'utf8', env: { ...process.env, FELPS_DIR: join(d, 'dados') } }); return { code: r.status, out: r.stdout + r.stderr } }
+  const a = run(v, '--pedido', 'Monte um Reels de 2 segundos com o título "Olá"'); expect(a.code, a.out).toBe(0); expect(a.out).toContain('1080×1920')
+  const id = /Projeto: (\S+)/.exec(a.out)![1]
+  // o logo mantém o tamanho próprio ao virar vertical, em vez de ser cortado pelas bordas
+  const logo = join(d, 'logo.png'); spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=red:s=400x200', '-frames:v', '1', logo])
+  const g = run(v, logo, '--pedido', 'Monte um Reels de 4 segundos com o logo no final'); expect(g.code, g.out).toBe(0)
+  const pj = JSON.parse(rd(join(d, 'dados', 'projetos', /Projeto: (\S+)/.exec(g.out)![1], 'projeto.felps'), 'utf8')), lc = pj.clips.find((c: { tag?: string }) => c.tag === 'logo-fim'); expect(lc.fit).not.toBe('cover'); expect(pj.clips.find((c: { type: string }) => c.type === 'video').fit).toBe('cover')
+  writeFileSync(st, JSON.stringify([{ cmd: 'addMarker', args: { at: 1, label: 'x' } }])); const b = run('--projeto', id, '--passos', st); expect(b.code, b.out).toBe(0)
+  writeFileSync(st, '[{"cmd":"nada"}]'); expect(run('--projeto', id, '--passos', st).code).toBe(2)
+  expect(run(v, '--saida', v).code).toBe(2); expect(rd(v).equals(orig)).toBe(true)
+})

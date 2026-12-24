@@ -55,6 +55,7 @@ O Openverse permite poucas buscas por dia sem chave (10 no teste feito em 22/12/
 | Comando | Para quê |
 |---|---|
 | `npm run dev` | Desenvolvimento, com recarga automática |
+| `npm run editar -- a.mp4 b.mp4 --pedido "..." --saida final.mp4` | Editar por texto, sem abrir a interface (`--comandos` lista tudo) |
 | `npm run render -- projeto.felps saida.mp4` | Exportar sem abrir a interface |
 | `npm test` | Testes de motor, render, IA, som e segurança |
 | `npm run test:e2e` | Teste completo no navegador |

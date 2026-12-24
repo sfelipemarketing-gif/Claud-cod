@@ -242,7 +242,9 @@ export const COMMANDS: Command[] = [
     name: 'autoReframe', title: 'Reenquadrar no assunto', skill: 'compositing', desc: 'Preenche o quadro (cover) e cria keyframes de posição que seguem o assunto detectado (movimento, contraste, pele). Ideal após mudar de horizontal para vertical.', props: { ids },
     async run(a, x) {
       const { width: W, height: H, fps } = x.p.settings; let n = 0, kf = 0
-      for (const c of a.ids?.length ? pick(x, a.ids) : x.p.clips.filter(VIS)) {
+      // logotipos e gráficos têm tamanho próprio: só preenchem o quadro se forem pedidos pelo id
+      const own = new Set(x.p.tracks.filter((t) => t.kind === 'graphic').map((t) => t.id)), auto = (c: Clip) => { const m = getMedia(x.p, c.mediaId); return VIS(c) && !own.has(c.trackId) && !c.tag?.startsWith('logo') && !(m && isLogo(m)) }
+      for (const c of a.ids?.length ? pick(x, a.ids) : x.p.clips.filter(auto)) {
         const m = getMedia(x.p, c.mediaId); if (!m?.width || Math.abs(m.width / m.height - W / H) < 0.02) continue
         c.fit = 'cover'; n++
         const q = Math.max(W / m.width, H / m.height), w = m.width * q, h = m.height * q, hor = w > W + 1, ax = hor ? 't.x' : 't.y'
