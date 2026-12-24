@@ -7,6 +7,7 @@ import { COMMANDS, mainClips } from '../core/commands.ts'
 import { SD, peakOf } from '../core/sound.ts'
 import { defRender } from '../core/render.ts'
 import { startServer } from './app.ts'
+import { buildUi } from './build.ts'
 import { getJob } from './jobs.ts'
 import * as M from './media.ts'
 import { services } from './services.ts'
@@ -18,6 +19,7 @@ if (!src || !existsSync(src) || (music && !existsSync(music))) { console.error('
 const out = dst ?? src.slice(0, -extname(src).length) + '-sonorizado.mp4'
 if (resolve(out) === resolve(src)) { console.error('A saída precisa ter outro nome: o original nunca é substituído.'); process.exit(2) }
 const load = async (f: string) => { const m = await M.importPath(resolve(f)); await M.settled(m.id); return M.publicRef(m) }
+await buildUi()
 const { port, close } = await startServer({ port: 0 })
 try {
   const v = await load(src), p = newProject(basename(src, extname(src))); if (v.kind !== 'video') throw new Error('O arquivo não é um vídeo')

@@ -4,6 +4,7 @@ import { extname } from 'node:path'
 import { loadProject, projectDuration } from '../core/model.ts'
 import { defRender, type RenderSettings } from '../core/render.ts'
 import { startServer } from './app.ts'
+import { buildUi } from './build.ts'
 import { getJob } from './jobs.ts'
 import { startRender } from './render.ts'
 const [src, out, ...o] = process.argv.slice(2), opt = (k: string) => { const i = o.indexOf('--' + k); return i < 0 ? undefined : o[i + 1] }
@@ -12,6 +13,7 @@ const p = loadProject(JSON.parse(readFileSync(src, 'utf8'))), s: RenderSettings 
 if (s.format === 'mov') { s.vcodec = 'prores'; s.acodec = 'pcm' } else if (s.format === 'webm') s.vcodec = 'vp9'
 if (opt('codec')) s.vcodec = opt('codec') as RenderSettings['vcodec']
 if (opt('res')) { const k = +opt('res')! / Math.min(s.width, s.height); s.width *= k; s.height *= k }
+await buildUi()
 const { port, close } = await startServer({ port: 0 }), j = startRender(p, s, port)
 let last = -1
 const t = setInterval(() => {

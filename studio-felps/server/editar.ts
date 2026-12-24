@@ -12,6 +12,7 @@ import { describe, execute, interpret, type Step } from '../core/director.ts'
 import { newProject, projectDuration, type Project } from '../core/model.ts'
 import { defRender, type RenderSettings } from '../core/render.ts'
 import { startServer } from './app.ts'
+import { buildUi } from './build.ts'
 import { getJob } from './jobs.ts'
 import * as M from './media.ts'
 import { readProject, saveProject } from './projects.ts'
@@ -42,6 +43,7 @@ try {
   saveProject(p, o.projeto ? 'Antes do ajuste' : undefined)
   console.log(`Projeto: ${p.id}\n${describe(p)}\n${JSON.stringify(snapshot(p))}`)
   if (o.saida) {
+    await buildUi()
     const q: RenderSettings = { ...defRender(p, projectDuration(p)), format: extname(o.saida).slice(1).toLowerCase() as RenderSettings['format'] }
     if (q.format === 'mov') { q.vcodec = 'prores'; q.acodec = 'pcm' } else if (q.format === 'webm') q.vcodec = 'vp9'
     if (o.res) { const k = +o.res / Math.min(q.width, q.height); if (!(k > 0)) throw new Error('--res inválido'); q.width *= k; q.height *= k }

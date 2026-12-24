@@ -48,7 +48,7 @@ export function startRender(rawProject: unknown, s: RenderSettings, port: number
       const pg = await b.newPage()
       pg.on('pageerror', (e) => end(new Error('Erro no compositor: ' + e.message)))
       pg.on('crash', () => end(new Error('Memória insuficiente durante a renderização. Tente uma resolução menor.')))
-      await Promise.race([pg.goto(`http://127.0.0.1:${port}/render.html?job=${id}`), finished])
+      await Promise.race([pg.goto(`http://127.0.0.1:${port}/render.html?job=${id}`).then((r) => { if (!r?.ok()) throw new Error(`A página de render não abriu (${r?.status()}). Execute: npm run build`) }), finished])
       await finished
       if (only) await encodeAudio(ses)
       rep(0.995, 'Validando arquivo')
